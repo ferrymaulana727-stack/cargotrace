@@ -3,14 +3,14 @@
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="font-bold text-2xl text-slate-800 leading-tight">
-                    {{ __('In-App Notifications') }}
+                    {{ __('Kotak Pesan Notifikasi') }}
                 </h2>
-                <p class="text-sm text-slate-500 mt-1">Operational alerts, shipment milestones, delay notices, and exception alerts.</p>
+                <p class="text-sm text-slate-500 mt-1">Peringatan operasional, checkpoint perjalanan kargo, info keterlambatan, dan laporan kendala.</p>
             </div>
             <form method="POST" action="{{ route('notifications.read-all') }}">
                 @csrf
                 <button type="submit" class="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-sm transition">
-                    Mark All as Read &check;
+                    Tandai Semua Dibaca &check;
                 </button>
             </form>
         </div>
@@ -38,7 +38,7 @@
                             <div class="flex items-center gap-2">
                                 <h4 class="font-bold text-sm text-slate-800">{{ $notif->title }}</h4>
                                 @if(!$notif->is_read)
-                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-indigo-600 text-white">NEW</span>
+                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-indigo-600 text-white">BARU</span>
                                 @endif
                             </div>
                             <p class="text-xs text-slate-600 mt-1">{{ $notif->message }}</p>
@@ -47,7 +47,7 @@
                                 @if($notif->shipment)
                                     &bull;
                                     <a href="{{ route('shipments.show', $notif->shipment_id) }}" class="text-indigo-600 hover:underline font-semibold">
-                                        View Shipment #{{ $notif->shipment->shipment_number }} &rarr;
+                                        Lihat Kargo #{{ $notif->shipment->shipment_number }} &rarr;
                                     </a>
                                 @endif
                             </div>
@@ -58,14 +58,14 @@
                         <form method="POST" action="{{ route('notifications.read', $notif->id) }}">
                             @csrf
                             <button type="submit" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 px-2.5 py-1 rounded hover:bg-slate-100 transition">
-                                Mark read
+                                Tandai dibaca
                             </button>
                         </form>
                     @endif
                 </div>
             @empty
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center text-slate-400 text-xs">
-                    No notifications in your inbox.
+                    Tidak ada notifikasi di kotak masuk Anda.
                 </div>
             @endforelse
 

@@ -18,30 +18,30 @@
                 <!-- Navigation Links (Desktop) -->
                 <div class="hidden space-x-2 sm:-my-px sm:ms-8 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" class="text-slate-300 hover:text-white px-3 py-2 text-sm font-medium rounded-md">
-                        {{ __('Dashboard') }}
+                        {{ __('Dasbor') }}
                     </x-nav-link>
 
                     <x-nav-link :href="route('shipments.index')" :active="request()->routeIs('shipments.*')" class="text-slate-300 hover:text-white px-3 py-2 text-sm font-medium rounded-md">
-                        {{ __('Shipments') }}
+                        {{ __('Pengiriman') }}
                     </x-nav-link>
 
                     <x-nav-link :href="route('exceptions.index')" :active="request()->routeIs('exceptions.*')" class="text-slate-300 hover:text-white px-3 py-2 text-sm font-medium rounded-md">
-                        {{ __('Exceptions') }}
+                        {{ __('Kendala') }}
                     </x-nav-link>
 
                     @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
                         <x-nav-link :href="route('carriers.index')" :active="request()->routeIs('carriers.*')" class="text-slate-300 hover:text-white px-3 py-2 text-sm font-medium rounded-md">
-                            {{ __('Carriers') }}
+                            {{ __('Ekspedisi') }}
                         </x-nav-link>
 
                         <x-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.*')" class="text-slate-300 hover:text-white px-3 py-2 text-sm font-medium rounded-md">
-                            {{ __('Locations') }}
+                            {{ __('Lokasi') }}
                         </x-nav-link>
                     @endif
 
                     @if(Auth::user()->isAdmin())
                         <x-nav-link :href="route('audit-logs.index')" :active="request()->routeIs('audit-logs.*')" class="text-slate-300 hover:text-white px-3 py-2 text-sm font-medium rounded-md">
-                            {{ __('Audit Logs') }}
+                            {{ __('Log Audit') }}
                         </x-nav-link>
                     @endif
                 </div>
@@ -70,7 +70,13 @@
                     @elseif(Auth::user()->isOperator()) bg-indigo-900/60 text-indigo-300 border border-indigo-700
                     @else bg-emerald-900/60 text-emerald-300 border border-emerald-700
                     @endif">
-                    {{ strtoupper(Auth::user()->role) }}
+                    @if(Auth::user()->isAdmin())
+                        ADMINISTRATOR
+                    @elseif(Auth::user()->isOperator())
+                        OPERATOR
+                    @else
+                        PELANGGAN
+                    @endif
                 </span>
 
                 <!-- Settings Dropdown -->
@@ -88,7 +94,7 @@
 
                     <x-slot name="content">
                         <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
+                            {{ __('Profil Saya') }}
                         </x-dropdown-link>
 
                         <!-- Authentication -->
@@ -97,7 +103,7 @@
                             <x-dropdown-link :href="route('logout')"
                                     onclick="event.preventDefault();
                                                 this.closest('form').submit();">
-                                {{ __('Log Out') }}
+                                {{ __('Keluar') }}
                             </x-dropdown-link>
                         </form>
                     </x-slot>
@@ -120,29 +126,29 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden bg-slate-800 border-t border-slate-700">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" class="text-slate-200">
-                {{ __('Dashboard') }}
+                {{ __('Dasbor') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('shipments.index')" :active="request()->routeIs('shipments.*')" class="text-slate-200">
-                {{ __('Shipments') }}
+                {{ __('Pengiriman') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('exceptions.index')" :active="request()->routeIs('exceptions.*')" class="text-slate-200">
-                {{ __('Exceptions') }}
+                {{ __('Kendala') }}
             </x-responsive-nav-link>
             @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
                 <x-responsive-nav-link :href="route('carriers.index')" :active="request()->routeIs('carriers.*')" class="text-slate-200">
-                    {{ __('Carriers') }}
+                    {{ __('Ekspedisi') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.*')" class="text-slate-200">
-                    {{ __('Locations') }}
+                    {{ __('Lokasi') }}
                 </x-responsive-nav-link>
             @endif
             @if(Auth::user()->isAdmin())
                 <x-responsive-nav-link :href="route('audit-logs.index')" :active="request()->routeIs('audit-logs.*')" class="text-slate-200">
-                    {{ __('Audit Logs') }}
+                    {{ __('Log Audit') }}
                 </x-responsive-nav-link>
             @endif
             <x-responsive-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')" class="text-slate-200">
-                {{ __('Notifications') }}
+                {{ __('Notifikasi') }}
             </x-responsive-nav-link>
         </div>
 
@@ -154,13 +160,19 @@
                     <div class="font-medium text-sm text-slate-400">{{ Auth::user()->email }}</div>
                 </div>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-900 text-indigo-300 border border-indigo-700">
-                    {{ strtoupper(Auth::user()->role) }}
+                    @if(Auth::user()->isAdmin())
+                        ADMINISTRATOR
+                    @elseif(Auth::user()->isOperator())
+                        OPERATOR
+                    @else
+                        PELANGGAN
+                    @endif
                 </span>
             </div>
 
             <div class="mt-3 space-y-1">
                 <x-responsive-nav-link :href="route('profile.edit')" class="text-slate-200">
-                    {{ __('Profile') }}
+                    {{ __('Profil Saya') }}
                 </x-responsive-nav-link>
 
                 <form method="POST" action="{{ route('logout') }}">
@@ -168,7 +180,7 @@
                     <x-responsive-nav-link :href="route('logout')"
                             onclick="event.preventDefault();
                                         this.closest('form').submit();" class="text-slate-200">
-                        {{ __('Log Out') }}
+                        {{ __('Keluar') }}
                     </x-responsive-nav-link>
                 </form>
             </div>

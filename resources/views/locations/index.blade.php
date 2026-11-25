@@ -3,13 +3,13 @@
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="font-bold text-2xl text-slate-800 leading-tight">
-                    {{ __('Ports & Locations Directory') }}
+                    {{ __('Direktori Pelabuhan & Lokasi Transit') }}
                 </h2>
-                <p class="text-sm text-slate-500 mt-1">Geographic hubs, seaport terminals, airports, and customs stations with GPS coordinates.</p>
+                <p class="text-sm text-slate-500 mt-1">Hub logistik geografis, terminal pelabuhan laut, bandara, dan stasiun bea cukai dengan koordinat GPS.</p>
             </div>
             @if(Auth::user()->isAdmin())
                 <button onclick="document.getElementById('locationModal').classList.remove('hidden')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg shadow-sm">
-                    + Add New Location
+                    + Tambah Lokasi Baru
                 </button>
             @endif
         </div>
@@ -23,13 +23,13 @@
                     <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
                         <thead class="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider">
                             <tr>
-                                <th class="px-5 py-3.5">Code</th>
-                                <th class="px-5 py-3.5">Name</th>
-                                <th class="px-5 py-3.5">City / Country</th>
-                                <th class="px-5 py-3.5">Hub Type</th>
-                                <th class="px-5 py-3.5">Coordinates (Lat / Lng)</th>
-                                <th class="px-5 py-3.5">Origins Handled</th>
-                                <th class="px-5 py-3.5">Destinations Handled</th>
+                                <th class="px-5 py-3.5">Kode</th>
+                                <th class="px-5 py-3.5">Nama Pelabuhan / Lokasi</th>
+                                <th class="px-5 py-3.5">Kota / Negara</th>
+                                <th class="px-5 py-3.5">Tipe Hub</th>
+                                <th class="px-5 py-3.5">Koordinat GPS (Lat / Lng)</th>
+                                <th class="px-5 py-3.5">Sebagai Asal</th>
+                                <th class="px-5 py-3.5">Sebagai Tujuan</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 bg-white">
@@ -58,15 +58,15 @@
                                         @endif
                                     </td>
                                     <td class="px-5 py-3.5 text-slate-700 font-medium">
-                                        {{ $loc->shipments_as_origin_count }}
+                                        {{ $loc->shipments_as_origin_count }} kargo
                                     </td>
                                     <td class="px-5 py-3.5 text-slate-700 font-medium">
-                                        {{ $loc->shipments_as_destination_count }}
+                                        {{ $loc->shipments_as_destination_count }} kargo
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-5 py-8 text-center text-slate-400">No locations registered.</td>
+                                    <td colspan="7" class="px-5 py-8 text-center text-slate-400">Belum ada lokasi yang terdaftar.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -88,59 +88,59 @@
         <div id="locationModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
             <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h4 class="font-bold text-slate-800 text-sm">Register New Location</h4>
+                    <h4 class="font-bold text-slate-800 text-sm">Tambah Lokasi Baru</h4>
                     <button onclick="document.getElementById('locationModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">&times;</button>
                 </div>
                 <form method="POST" action="{{ route('locations.store') }}" class="space-y-3 text-xs">
                     @csrf
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Location Code *</label>
-                        <input type="text" name="code" required placeholder="e.g. ID-SBY, DE-HAM" class="w-full text-xs rounded-lg border-slate-300" />
+                        <label class="block font-semibold text-slate-700 mb-1">Kode Lokasi *</label>
+                        <input type="text" name="code" required placeholder="cth: ID-SBY, DE-HAM, US-LAX" class="w-full text-xs rounded-lg border-slate-300" />
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Terminal / Port Name *</label>
-                        <input type="text" name="name" required placeholder="e.g. Port of Tanjung Perak" class="w-full text-xs rounded-lg border-slate-300" />
+                        <label class="block font-semibold text-slate-700 mb-1">Nama Terminal / Pelabuhan *</label>
+                        <input type="text" name="name" required placeholder="cth: Pelabuhan Tanjung Perak" class="w-full text-xs rounded-lg border-slate-300" />
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block font-semibold text-slate-700 mb-1">City *</label>
+                            <label class="block font-semibold text-slate-700 mb-1">Kota *</label>
                             <input type="text" name="city" required placeholder="Surabaya" class="w-full text-xs rounded-lg border-slate-300" />
                         </div>
                         <div>
-                            <label class="block font-semibold text-slate-700 mb-1">Country *</label>
+                            <label class="block font-semibold text-slate-700 mb-1">Negara *</label>
                             <input type="text" name="country" required placeholder="Indonesia" class="w-full text-xs rounded-lg border-slate-300" />
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block font-semibold text-slate-700 mb-1">Country Code (3 letters) *</label>
+                            <label class="block font-semibold text-slate-700 mb-1">Kode Negara (3 huruf) *</label>
                             <input type="text" name="country_code" maxlength="3" required placeholder="IDN" class="w-full text-xs rounded-lg border-slate-300 uppercase" />
                         </div>
                         <div>
-                            <label class="block font-semibold text-slate-700 mb-1">Type *</label>
+                            <label class="block font-semibold text-slate-700 mb-1">Tipe Lokasi *</label>
                             <select name="type" required class="w-full text-xs rounded-lg border-slate-300">
-                                <option value="PORT">PORT</option>
-                                <option value="AIRPORT">AIRPORT</option>
-                                <option value="WAREHOUSE">WAREHOUSE</option>
-                                <option value="CUSTOMS">CUSTOMS</option>
-                                <option value="HUB">HUB</option>
+                                <option value="PORT">PORT (Pelabuhan Laut)</option>
+                                <option value="AIRPORT">AIRPORT (Bandara Udara)</option>
+                                <option value="WAREHOUSE">WAREHOUSE (Gudang Transit)</option>
+                                <option value="CUSTOMS">CUSTOMS (Pos Bea Cukai)</option>
+                                <option value="HUB">HUB (Pusat Distribusi)</option>
                             </select>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block font-semibold text-slate-700 mb-1">Latitude (optional)</label>
-                            <input type="number" step="0.0000001" name="latitude" placeholder="Auto via geocoding" class="w-full text-xs rounded-lg border-slate-300" />
+                            <label class="block font-semibold text-slate-700 mb-1">Latitude (opsional)</label>
+                            <input type="number" step="0.0000001" name="latitude" placeholder="Otomatis via geocoding" class="w-full text-xs rounded-lg border-slate-300" />
                         </div>
                         <div>
-                            <label class="block font-semibold text-slate-700 mb-1">Longitude (optional)</label>
-                            <input type="number" step="0.0000001" name="longitude" placeholder="Auto via geocoding" class="w-full text-xs rounded-lg border-slate-300" />
+                            <label class="block font-semibold text-slate-700 mb-1">Longitude (opsional)</label>
+                            <input type="number" step="0.0000001" name="longitude" placeholder="Otomatis via geocoding" class="w-full text-xs rounded-lg border-slate-300" />
                         </div>
                     </div>
-                    <p class="text-[10px] text-slate-400">If coordinates are omitted, system automatically attempts geocoding via OpenStreetMap Nominatim API.</p>
+                    <p class="text-[10px] text-slate-400">Jika koordinat dikosongkan, sistem secara otomatis mencari titik koordinat melalui API Geocoding OpenStreetMap Nominatim.</p>
                     <div class="pt-2 flex justify-end gap-2">
-                        <button type="button" onclick="document.getElementById('locationModal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg text-slate-600 bg-slate-100 font-semibold">Cancel</button>
-                        <button type="submit" class="px-4 py-1.5 rounded-lg text-white bg-indigo-600 font-bold hover:bg-indigo-700">Save Location</button>
+                        <button type="button" onclick="document.getElementById('locationModal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg text-slate-600 bg-slate-100 font-semibold">Batal</button>
+                        <button type="submit" class="px-4 py-1.5 rounded-lg text-white bg-indigo-600 font-bold hover:bg-indigo-700">Simpan Lokasi</button>
                     </div>
                 </form>
             </div>

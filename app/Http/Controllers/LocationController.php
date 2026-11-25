@@ -55,6 +55,6 @@ class LocationController extends Controller
         $location = Location::create($validated);
         AuditService::log($user, 'CREATE', Location::class, $location->id, [], $location->toArray());
 
-        return back()->with('success', "Location {$location->name} created successfully.");
+        return back()->with('success', "Lokasi {$location->name} berhasil ditambahkan.");
     }
 }

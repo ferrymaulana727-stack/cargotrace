@@ -3,13 +3,13 @@
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="font-bold text-2xl text-slate-800 leading-tight">
-                    {{ __('Logistics Carriers Directory') }}
+                    {{ __('Direktori Perusahaan Ekspedisi (Carriers)') }}
                 </h2>
-                <p class="text-sm text-slate-500 mt-1">Shipping lines, air freight operators, and multi-modal logistics partners.</p>
+                <p class="text-sm text-slate-500 mt-1">Perusahaan pelayaran laut, kargo udara, dan mitra logistik transportasi multi-moda.</p>
             </div>
             @if(Auth::user()->isAdmin())
                 <button onclick="document.getElementById('carrierModal').classList.remove('hidden')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg shadow-sm">
-                    + Add New Carrier
+                    + Tambah Ekspedisi Baru
                 </button>
             @endif
         </div>
@@ -23,12 +23,12 @@
                     <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
                         <thead class="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider">
                             <tr>
-                                <th class="px-5 py-3.5">Code</th>
-                                <th class="px-5 py-3.5">Carrier Name</th>
-                                <th class="px-5 py-3.5">Freight Type</th>
-                                <th class="px-5 py-3.5">Contact Info</th>
-                                <th class="px-5 py-3.5">Website</th>
-                                <th class="px-5 py-3.5">Active Shipments</th>
+                                <th class="px-5 py-3.5">Kode</th>
+                                <th class="px-5 py-3.5">Nama Ekspedisi</th>
+                                <th class="px-5 py-3.5">Moda Kargo</th>
+                                <th class="px-5 py-3.5">Kontak</th>
+                                <th class="px-5 py-3.5">Situs Web</th>
+                                <th class="px-5 py-3.5">Pengiriman Aktif</th>
                                 <th class="px-5 py-3.5">Status</th>
                             </tr>
                         </thead>
@@ -49,7 +49,7 @@
                                     <td class="px-5 py-3.5">
                                         @if($car->website)
                                             <a href="{{ $car->website }}" target="_blank" class="text-indigo-600 hover:underline">
-                                                Visit Link &nearr;
+                                                Buka Tautan &nearr;
                                             </a>
                                         @else
                                             <span class="text-slate-400">N/A</span>
@@ -60,13 +60,13 @@
                                     </td>
                                     <td class="px-5 py-3.5">
                                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                            Active
+                                            Aktif
                                         </span>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-5 py-8 text-center text-slate-400">No carriers registered.</td>
+                                    <td colspan="7" class="px-5 py-8 text-center text-slate-400">Belum ada data ekspedisi yang terdaftar.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -88,42 +88,42 @@
         <div id="carrierModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
             <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h4 class="font-bold text-slate-800 text-sm">Register New Carrier</h4>
+                    <h4 class="font-bold text-slate-800 text-sm">Tambah Ekspedisi Baru</h4>
                     <button onclick="document.getElementById('carrierModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">&times;</button>
                 </div>
                 <form method="POST" action="{{ route('carriers.store') }}" class="space-y-3 text-xs">
                     @csrf
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Carrier Code *</label>
-                        <input type="text" name="code" required placeholder="e.g. MAERSK, DHL" class="w-full text-xs rounded-lg border-slate-300" />
+                        <label class="block font-semibold text-slate-700 mb-1">Kode Ekspedisi *</label>
+                        <input type="text" name="code" required placeholder="cth: MAERSK, DHL, GIA" class="w-full text-xs rounded-lg border-slate-300" />
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Carrier Name *</label>
-                        <input type="text" name="name" required placeholder="e.g. Maersk Shipping Line" class="w-full text-xs rounded-lg border-slate-300" />
+                        <label class="block font-semibold text-slate-700 mb-1">Nama Perusahaan Ekspedisi *</label>
+                        <input type="text" name="name" required placeholder="cth: Maersk Line, PT Garuda Cargo" class="w-full text-xs rounded-lg border-slate-300" />
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Freight Type *</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Moda Kargo (Freight Type) *</label>
                         <select name="type" required class="w-full text-xs rounded-lg border-slate-300">
-                            <option value="SHIPPING">SHIPPING (Ocean)</option>
-                            <option value="AIR">AIR (Aviation)</option>
-                            <option value="LAND">LAND (Rail / Trucking)</option>
+                            <option value="SHIPPING">SHIPPING (Kapal Laut / Ocean)</option>
+                            <option value="AIR">AIR (Pesawat Udara / Aviation)</option>
+                            <option value="LAND">LAND (Darat / Truk & Kereta)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Contact Email</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Email Operasional</label>
                         <input type="email" name="contact_email" placeholder="ops@carrier.com" class="w-full text-xs rounded-lg border-slate-300" />
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Contact Phone</label>
-                        <input type="text" name="contact_phone" placeholder="+1-800-..." class="w-full text-xs rounded-lg border-slate-300" />
+                        <label class="block font-semibold text-slate-700 mb-1">Nomor Telepon</label>
+                        <input type="text" name="contact_phone" placeholder="+62-21-..." class="w-full text-xs rounded-lg border-slate-300" />
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Website URL</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Alamat Situs Web</label>
                         <input type="url" name="website" placeholder="https://..." class="w-full text-xs rounded-lg border-slate-300" />
                     </div>
                     <div class="pt-2 flex justify-end gap-2">
-                        <button type="button" onclick="document.getElementById('carrierModal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg text-slate-600 bg-slate-100 font-semibold">Cancel</button>
-                        <button type="submit" class="px-4 py-1.5 rounded-lg text-white bg-indigo-600 font-bold hover:bg-indigo-700">Save Carrier</button>
+                        <button type="button" onclick="document.getElementById('carrierModal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg text-slate-600 bg-slate-100 font-semibold">Batal</button>
+                        <button type="submit" class="px-4 py-1.5 rounded-lg text-white bg-indigo-600 font-bold hover:bg-indigo-700">Simpan Ekspedisi</button>
                     </div>
                 </form>
             </div>

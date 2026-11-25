@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'CargoTrace') }} — Global Shipment Visibility & Tracking Platform</title>
+        <title>{{ config('app.name', 'CargoTrace') }} — Platform Pelacakan & Visibilitas Pengiriman Global</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -75,8 +75,8 @@
             <!-- Footer with Academic Attribution & OpenStreetMap License Notice -->
             <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
-                    <p><strong>CargoTrace</strong> &copy; {{ date('Y') }} — UAS Web Programming 2 Portfolio Project</p>
-                    <p>Map tiles &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" class="underline hover:text-indigo-600">OpenStreetMap</a> contributors | Weather data via <a href="https://open-meteo.com/" target="_blank" class="underline hover:text-indigo-600">Open-Meteo</a></p>
+                    <p><strong>CargoTrace</strong> &copy; {{ date('Y') }} — Proyek Portofolio UAS Web Programming 2</p>
+                    <p>Ubin peta &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" class="underline hover:text-indigo-600">OpenStreetMap</a> kontributor | Data cuaca via <a href="https://open-meteo.com/" target="_blank" class="underline hover:text-indigo-600">Open-Meteo</a></p>
                 </div>
             </footer>
         </div>

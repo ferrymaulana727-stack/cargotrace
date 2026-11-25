@@ -91,7 +91,7 @@ class ShipmentController extends Controller
         $shipment = $this->shipmentService->createShipment($validated, $user);
 
         return redirect()->route('shipments.show', $shipment->id)
-            ->with('success', "Shipment #{$shipment->shipment_number} created successfully.");
+            ->with('success', "Pengiriman #{$shipment->shipment_number} berhasil didaftarkan.");
     }
 
     /**
@@ -234,7 +234,7 @@ class ShipmentController extends Controller
         AuditService::log($user, 'UPDATE', Shipment::class, $shipment->id, $old, $shipment->toArray());
 
         return redirect()->route('shipments.show', $shipment->id)
-            ->with('success', 'Shipment updated successfully.');
+            ->with('success', 'Data pengiriman berhasil diperbarui.');
     }
 
     /**
@@ -260,7 +260,7 @@ class ShipmentController extends Controller
         }
 
         return redirect()->route('shipments.show', $shipment->id)
-            ->with('success', "Shipment status successfully transitioned to {$request->input('status')}.");
+            ->with('success', "Status pengiriman berhasil diperbarui menjadi {$request->input('status')}.");
     }
 
     /**
@@ -278,6 +278,6 @@ class ShipmentController extends Controller
         $shipment->delete();
 
         return redirect()->route('shipments.index')
-            ->with('success', "Shipment #{$shipment->shipment_number} deleted successfully.");
+            ->with('success', "Pengiriman #{$shipment->shipment_number} berhasil dihapus.");
     }
 }

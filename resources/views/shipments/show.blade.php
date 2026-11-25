@@ -4,34 +4,46 @@
             <div>
                 <div class="flex items-center gap-3">
                     <h2 class="font-bold text-2xl text-slate-800 leading-tight">
-                        Shipment #{{ $shipment->shipment_number }}
+                        Pengiriman #{{ $shipment->shipment_number }}
                     </h2>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
-                        @if($shipment->status === 'DELIVERED') bg-emerald-100 text-emerald-800 border border-emerald-300
-                        @elseif($shipment->status === 'IN_TRANSIT') bg-indigo-100 text-indigo-800 border border-indigo-300
-                        @else bg-blue-100 text-blue-800 border border-blue-300
-                        @endif">
-                        {{ $shipment->status }}
+                    @php
+                        $statusClasses = [
+                            'CREATED'    => 'bg-slate-100 text-slate-800 border border-slate-300',
+                            'BOOKED'     => 'bg-blue-100 text-blue-800 border border-blue-300',
+                            'PICKED_UP'  => 'bg-cyan-100 text-cyan-800 border border-cyan-300',
+                            'IN_TRANSIT' => 'bg-indigo-100 text-indigo-800 border border-indigo-300',
+                            'DELIVERED'  => 'bg-emerald-100 text-emerald-800 border border-emerald-300',
+                        ];
+                        $statusLabels = [
+                            'CREATED'    => 'DIBUAT',
+                            'BOOKED'     => 'DIPESAN',
+                            'PICKED_UP'  => 'DIJEMPUT',
+                            'IN_TRANSIT' => 'DALAM PERJALANAN',
+                            'DELIVERED'  => 'TERKIRIM',
+                        ];
+                    @endphp
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ $statusClasses[$shipment->status] ?? 'bg-slate-100 text-slate-800' }}">
+                        {{ $statusLabels[$shipment->status] ?? $shipment->status }}
                     </span>
                     @if($shipment->is_delayed)
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 border border-rose-300">
-                            DELAYED +{{ round($shipment->delay_duration_minutes / 60, 1) }}h ({{ $shipment->delay_severity }})
+                            TERLAMBAT +{{ round($shipment->delay_duration_minutes / 60, 1) }}j ({{ $shipment->delay_severity }})
                         </span>
                     @endif
                 </div>
                 <p class="text-xs text-slate-500 mt-1">
-                    Scenario Rule: <strong class="text-slate-700">{{ $shipment->scenarioConfig?->code }}</strong> (Threshold: {{ $shipment->scenarioConfig?->delay_threshold_hours }}h) &bull; Carrier: <strong class="text-slate-700">{{ $shipment->carrier?->name }}</strong>
+                    Aturan Skenario: <strong class="text-slate-700">{{ $shipment->scenarioConfig?->code }}</strong> (Batas SLA: {{ $shipment->scenarioConfig?->delay_threshold_hours }} jam) &bull; Ekspedisi: <strong class="text-slate-700">{{ $shipment->carrier?->name }}</strong>
                 </p>
             </div>
 
             <div class="flex items-center gap-2">
                 <a href="{{ route('shipments.index') }}" class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
-                    &larr; Shipments
+                    &larr; Daftar Pengiriman
                 </a>
 
                 @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
                     <a href="{{ route('shipments.edit', $shipment->id) }}" class="px-3 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition">
-                        Edit
+                        Edit Data
                     </a>
 
                     <!-- Status Advance Dropdown / Form -->
@@ -40,11 +52,11 @@
                     @endphp
                     @if(!empty($nextAllowed))
                         @foreach($nextAllowed as $nextStatus)
-                            <form method="POST" action="{{ route('shipments.status', $shipment->id) }}" class="inline" onsubmit="return confirm('Advance status to {{ $nextStatus }}?');">
+                            <form method="POST" action="{{ route('shipments.status', $shipment->id) }}" class="inline" onsubmit="return confirm('Lanjutkan status pengiriman ke {{ $statusLabels[$nextStatus] ?? $nextStatus }}?');">
                                 @csrf
                                 <input type="hidden" name="status" value="{{ $nextStatus }}">
                                 <button type="submit" class="px-3.5 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">
-                                    Advance to {{ $nextStatus }} &rarr;
+                                    Lanjut ke {{ $statusLabels[$nextStatus] ?? $nextStatus }} &rarr;
                                 </button>
                             </form>
                         @endforeach
@@ -59,9 +71,16 @@
 
             <!-- 1. Visual Lifecycle Progress Bar -->
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Shipment Lifecycle Progression</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Perkembangan Siklus Hidup Pengiriman</h3>
                 @php
                     $stages = ['CREATED', 'BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'];
+                    $stageNames = [
+                        'CREATED'    => 'DIBUAT',
+                        'BOOKED'     => 'DIPESAN',
+                        'PICKED_UP'  => 'DIJEMPUT',
+                        'IN_TRANSIT' => 'DALAM PERJALANAN',
+                        'DELIVERED'  => 'TERKIRIM',
+                    ];
                     $currentIndex = array_search($shipment->status, $stages);
                     if ($currentIndex === false) $currentIndex = 0;
                 @endphp
@@ -88,7 +107,7 @@
                                 @elseif($idx < $currentIndex) text-slate-700
                                 @else text-slate-400
                                 @endif">
-                                {{ $stage }}
+                                {{ $stageNames[$stage] ?? $stage }}
                             </span>
                         </div>
                     @endforeach
@@ -102,10 +121,10 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
                     <div>
-                        <h4 class="text-sm font-bold text-rose-800">Operational Delay Alert — Severity: {{ $shipment->delay_severity }}</h4>
-                        <p class="text-xs text-rose-700 mt-0.5">{{ $shipment->delay_reason ?? 'Shipment estimated arrival exceeds scheduled threshold.' }}</p>
+                        <h4 class="text-sm font-bold text-rose-800">Peringatan Keterlambatan Operasional — Tingkat Keparahan: {{ $shipment->delay_severity }}</h4>
+                        <p class="text-xs text-rose-700 mt-0.5">{{ $shipment->delay_reason ?? 'Estimasi waktu tiba kargo melebihi ambang batas jadwal yang ditentukan.' }}</p>
                         <p class="text-xs text-rose-600 mt-1 font-medium">
-                            Expected: {{ $shipment->expected_arrival?->format('d M Y H:i') }} &bull; Estimated: {{ $shipment->estimated_arrival?->format('d M Y H:i') }} &bull; Delay Duration: {{ round($shipment->delay_duration_minutes / 60, 1) }} hours.
+                            Jadwal Tiba: {{ $shipment->expected_arrival?->format('d M Y H:i') }} &bull; Estimasi Tiba: {{ $shipment->estimated_arrival?->format('d M Y H:i') }} &bull; Durasi Keterlambatan: {{ round($shipment->delay_duration_minutes / 60, 1) }} jam.
                         </p>
                     </div>
                 </div>
@@ -117,11 +136,11 @@
                 <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="p-4 border-b border-slate-200 flex items-center justify-between">
                         <div>
-                            <h3 class="font-bold text-slate-800 text-sm">Interactive Route & Waypoints Map</h3>
-                            <p class="text-xs text-slate-500">Origin, transit checkpoints, and destination visualized via Leaflet.js and OpenStreetMap.</p>
+                            <h3 class="font-bold text-slate-800 text-sm">Peta Interaktif Rute & Titik Singgah (Waypoints)</h3>
+                            <p class="text-xs text-slate-500">Titik asal, checkpoint transit, dan tujuan divisualisasikan melalui Leaflet.js dan OpenStreetMap.</p>
                         </div>
                         <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                            {{ count($mapPoints) }} Map Waypoints
+                            {{ count($mapPoints) }} Titik Singgah
                         </span>
                     </div>
                     <div id="map" class="w-full h-80 z-0"></div>
@@ -131,14 +150,14 @@
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                            <h3 class="font-bold text-slate-800 text-sm">Live Weather Context</h3>
-                            <span class="text-[10px] uppercase font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">External API</span>
+                            <h3 class="font-bold text-slate-800 text-sm">Konteks Cuaca Waktu-Nyata</h3>
+                            <span class="text-[10px] uppercase font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">API Eksternal</span>
                         </div>
 
                         <!-- Location under observation -->
                         <div class="mt-3">
-                            <p class="text-xs text-slate-400">Current Checkpoint / Location:</p>
-                            <p class="text-sm font-bold text-slate-800 mt-0.5">{{ $currentLocation?->name ?? 'Port of Origin' }}</p>
+                            <p class="text-xs text-slate-400">Lokasi / Checkpoint Terkini:</p>
+                            <p class="text-sm font-bold text-slate-800 mt-0.5">{{ $currentLocation?->name ?? 'Pelabuhan Asal' }}</p>
                             <p class="text-xs text-slate-500">{{ $currentLocation?->city }}, {{ $currentLocation?->country }}</p>
                         </div>
 
@@ -158,25 +177,25 @@
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-200 text-xs">
                                     <div>
-                                        <span class="text-slate-400">Humidity:</span>
+                                        <span class="text-slate-400">Kelembapan:</span>
                                         <span class="font-bold text-slate-700 ml-1">{{ $weatherData['humidity'] }}%</span>
                                     </div>
                                     <div>
-                                        <span class="text-slate-400">Wind:</span>
+                                        <span class="text-slate-400">Kecepatan Angin:</span>
                                         <span class="font-bold text-slate-700 ml-1">{{ $weatherData['wind_speed'] }} {{ $weatherData['wind_unit'] }}</span>
                                     </div>
                                 </div>
                             @else
                                 <div class="text-xs text-slate-500 py-2">
-                                    <p class="font-semibold text-slate-700">{{ $weatherData['message'] ?? 'Live weather unavailable' }}</p>
-                                    <p class="text-[10px] text-slate-400 mt-1">Fallback mode active. API response handled safely via Laravel HTTP client.</p>
+                                    <p class="font-semibold text-slate-700">{{ $weatherData['message'] ?? 'Data cuaca waktu-nyata tidak tersedia' }}</p>
+                                    <p class="text-[10px] text-slate-400 mt-1">Mode cadangan aktif. Respons API ditangani secara aman via Laravel HTTP client.</p>
                                 </div>
                             @endif
                         </div>
                     </div>
 
                     <p class="text-[10px] text-slate-400 mt-4 pt-2 border-t border-slate-100">
-                        Source: {{ $weatherData['source'] ?? 'Open-Meteo' }}. Displayed as operational situational context per PPT specifications.
+                        Sumber: {{ $weatherData['source'] ?? 'Open-Meteo' }}. Ditampilkan sebagai konteks situasional operasional sesuai persyaratan PPT UAS.
                     </p>
                 </div>
             </div>
@@ -188,12 +207,12 @@
                 <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-6">
                     <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
                         <div>
-                            <h3 class="font-bold text-slate-900 text-base">Chronological Journey Timeline</h3>
-                            <p class="text-xs text-slate-500">Historical immutable milestone log in chronological sequence.</p>
+                            <h3 class="font-bold text-slate-900 text-base">Linimasa Perjalanan Kronologis</h3>
+                            <p class="text-xs text-slate-500">Catatan histori peristiwa perjalanan kargo yang tidak dapat diubah (immutable log).</p>
                         </div>
                         @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
                             <button onclick="document.getElementById('trackingModal').classList.remove('hidden')" class="px-3 py-1.5 text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition">
-                                + Log Tracking Event
+                                + Catat Checkpoint Pelacakan
                             </button>
                         @endif
                     </div>
@@ -215,7 +234,7 @@
                                         <div class="flex items-center gap-2">
                                             <span class="font-bold text-xs text-slate-800">{{ $event->event_type }}</span>
                                             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700">
-                                                {{ $event->status }}
+                                                {{ $statusLabels[$event->status] ?? $event->status }}
                                             </span>
                                         </div>
                                         <span class="text-[11px] text-slate-500 font-medium">
@@ -227,17 +246,17 @@
 
                                     <div class="mt-2 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-400">
                                         <span>
-                                            📍 {{ $event->location?->name ?? 'Coordinates waypoint' }}
+                                            📍 {{ $event->location?->name ?? 'Titik Koordinat Waypoint' }}
                                             @if($event->latitude)
                                                 ({{ $event->latitude }}, {{ $event->longitude }})
                                             @endif
                                         </span>
-                                        <span>Logged by: {{ $event->createdBy?->name ?? 'System' }}</span>
+                                        <span>Dicatat oleh: {{ $event->createdBy?->name ?? 'Sistem' }}</span>
                                     </div>
                                 </div>
                             </div>
                         @empty
-                            <p class="text-xs text-slate-400 py-4">No tracking events logged yet.</p>
+                            <p class="text-xs text-slate-400 py-4">Belum ada peristiwa pelacakan yang tercatat.</p>
                         @endforelse
                     </div>
                 </div>
@@ -247,12 +266,12 @@
                     <div>
                         <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
                             <div>
-                                <h3 class="font-bold text-slate-900 text-sm">Disruptions & Exceptions</h3>
-                                <p class="text-[11px] text-slate-500">Customs, weather, damaged, or doc issues.</p>
+                                <h3 class="font-bold text-slate-900 text-sm">Kendala & Gangguan (Exceptions)</h3>
+                                <p class="text-[11px] text-slate-500">Bea cukai, cuaca, kerusakan, atau dokumen.</p>
                             </div>
                             @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
                                 <button onclick="document.getElementById('exceptionModal').classList.remove('hidden')" class="px-2.5 py-1 text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition">
-                                    + Flag Exception
+                                    + Laporkan Kendala
                                 </button>
                             @endif
                         </div>
@@ -279,7 +298,7 @@
 
                                     @if($ex->resolution_notes)
                                         <div class="mt-2 p-2 rounded bg-white/80 border border-slate-200 text-[11px] text-emerald-800">
-                                            <strong>Resolution:</strong> {{ $ex->resolution_notes }}
+                                            <strong>Solusi Penanganan:</strong> {{ $ex->resolution_notes }}
                                         </div>
                                     @endif
 
@@ -290,9 +309,9 @@
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="status" value="RESOLVED">
-                                                <input type="hidden" name="resolution_notes" value="Resolved by operator in dashboard.">
+                                                <input type="hidden" name="resolution_notes" value="Diselesaikan oleh operator melalui dasbor.">
                                                 <button type="submit" class="text-indigo-600 hover:underline font-bold">
-                                                    Mark Resolved &check;
+                                                    Tandai Selesai &check;
                                                 </button>
                                             </form>
                                         @endif
@@ -300,7 +319,7 @@
                                 </div>
                             @empty
                                 <div class="text-center py-8 text-slate-400 text-xs">
-                                    No active exceptions flagged. Cargo moving smoothly.
+                                    Tidak ada kendala aktif. Kargo bergerak lancar sesuai jadwal.
                                 </div>
                             @endforelse
                         </div>
@@ -312,32 +331,32 @@
             <!-- 4. Declared Cargo Manifest Items Table -->
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="p-5 border-b border-slate-200">
-                    <h3 class="font-bold text-slate-900 text-base">Cargo Manifest & Declared Items</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Physical goods items registered under this shipment consignment.</p>
+                    <h3 class="font-bold text-slate-900 text-base">Manifes Kargo & Rincian Barang</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Daftar barang fisik yang terdaftar dalam manifes pengiriman kargo ini.</p>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
                         <thead class="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider">
                             <tr>
-                                <th class="px-5 py-3">Item Description</th>
-                                <th class="px-5 py-3">Quantity</th>
-                                <th class="px-5 py-3">Weight (kg)</th>
-                                <th class="px-5 py-3">HS Code</th>
-                                <th class="px-5 py-3">Declared Value</th>
+                                <th class="px-5 py-3">Nama / Deskripsi Barang</th>
+                                <th class="px-5 py-3">Kuantitas</th>
+                                <th class="px-5 py-3">Berat (kg)</th>
+                                <th class="px-5 py-3">Kode HS</th>
+                                <th class="px-5 py-3">Nilai Deklarasi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 bg-white">
                             @forelse($shipment->items as $item)
                                 <tr>
                                     <td class="px-5 py-3.5 font-bold text-slate-800">{{ $item->item_name }}</td>
-                                    <td class="px-5 py-3.5 text-slate-700">{{ number_format($item->quantity) }} units</td>
+                                    <td class="px-5 py-3.5 text-slate-700">{{ number_format($item->quantity) }} unit</td>
                                     <td class="px-5 py-3.5 text-slate-700">{{ number_format($item->weight_kg, 2) }} kg</td>
                                     <td class="px-5 py-3.5 text-slate-500 font-mono">{{ $item->hs_code ?? 'N/A' }}</td>
                                     <td class="px-5 py-3.5 text-slate-700">{{ $item->declared_value ? $item->currency . ' ' . number_format($item->declared_value, 2) : 'N/A' }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-5 py-4 text-center text-slate-400">No items declared.</td>
+                                    <td colspan="5" class="px-5 py-4 text-center text-slate-400">Tidak ada rincian barang manifes yang tercatat.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -353,27 +372,27 @@
         <div id="trackingModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
             <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h4 class="font-bold text-slate-800 text-sm">Add Tracking Milestone</h4>
+                    <h4 class="font-bold text-slate-800 text-sm">Tambah Checkpoint Pelacakan</h4>
                     <button onclick="document.getElementById('trackingModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">&times;</button>
                 </div>
                 <form method="POST" action="{{ route('tracking.store', $shipment->id) }}" class="space-y-3 text-xs">
                     @csrf
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Milestone Event Type *</label>
-                        <input type="text" name="event_type" required placeholder="e.g. CUSTOMS_CLEARANCE, PORT_DEPARTURE" class="w-full text-xs rounded-lg border-slate-300" />
+                        <label class="block font-semibold text-slate-700 mb-1">Jenis Checkpoint (Event Type) *</label>
+                        <input type="text" name="event_type" required placeholder="cth: PEMERIKSAAN_BEA_CUKAI, BERANGKAT_DARI_PELABUHAN" class="w-full text-xs rounded-lg border-slate-300" />
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Status at this milestone *</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Status pada Checkpoint Ini *</label>
                         <select name="status" required class="w-full text-xs rounded-lg border-slate-300">
-                            @foreach(['CREATED', 'BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'] as $st)
-                                <option value="{{ $st }}" @selected($shipment->status === $st)>{{ $st }}</option>
+                            @foreach(['CREATED' => 'DIBUAT', 'BOOKED' => 'DIPESAN', 'PICKED_UP' => 'DIJEMPUT', 'IN_TRANSIT' => 'DALAM PERJALANAN', 'DELIVERED' => 'TERKIRIM'] as $stVal => $stName)
+                                <option value="{{ $stVal }}" @selected($shipment->status === $stVal)>{{ $stName }} ({{ $stVal }})</option>
                             @endforeach
                         </select>
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Location Checkpoint</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Lokasi Singgah / Pelabuhan</label>
                         <select name="location_id" class="w-full text-xs rounded-lg border-slate-300">
-                            <option value="">Waypoint Coordinates Only / Unknown</option>
+                            <option value="">Hanya Koordinat Waypoint / Di Laut Lepas</option>
                             @foreach($locations as $loc)
                                 <option value="{{ $loc->id }}">{{ $loc->name }} ({{ $loc->city }})</option>
                             @endforeach
@@ -390,16 +409,16 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Occurred At Date & Time *</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Waktu Kejadian (Tanggal & Jam) *</label>
                         <input type="datetime-local" name="occurred_at" value="{{ now()->format('Y-m-d\TH:i') }}" required class="w-full text-xs rounded-lg border-slate-300" />
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Description *</label>
-                        <textarea name="description" rows="2" required placeholder="Details about this milestone..." class="w-full text-xs rounded-lg border-slate-300"></textarea>
+                        <label class="block font-semibold text-slate-700 mb-1">Deskripsi Kejadian *</label>
+                        <textarea name="description" rows="2" required placeholder="Rincian mengenai checkpoint ini..." class="w-full text-xs rounded-lg border-slate-300"></textarea>
                     </div>
                     <div class="pt-2 flex justify-end gap-2">
-                        <button type="button" onclick="document.getElementById('trackingModal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg text-slate-600 bg-slate-100 font-semibold">Cancel</button>
-                        <button type="submit" class="px-4 py-1.5 rounded-lg text-white bg-indigo-600 font-bold hover:bg-indigo-700">Save Event</button>
+                        <button type="button" onclick="document.getElementById('trackingModal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg text-slate-600 bg-slate-100 font-semibold">Batal</button>
+                        <button type="submit" class="px-4 py-1.5 rounded-lg text-white bg-indigo-600 font-bold hover:bg-indigo-700">Simpan Checkpoint</button>
                     </div>
                 </form>
             </div>
@@ -409,37 +428,37 @@
         <div id="exceptionModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
             <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <h4 class="font-bold text-slate-800 text-sm">Flag Disruption / Exception</h4>
+                    <h4 class="font-bold text-slate-800 text-sm">Laporkan Kendala / Gangguan (Exception)</h4>
                     <button onclick="document.getElementById('exceptionModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">&times;</button>
                 </div>
                 <form method="POST" action="{{ route('exceptions.store', $shipment->id) }}" class="space-y-3 text-xs">
                     @csrf
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Exception Type *</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Jenis Kendala (Exception Type) *</label>
                         <select name="exception_type" required class="w-full text-xs rounded-lg border-slate-300">
-                            <option value="CUSTOMS_HOLD">CUSTOMS_HOLD (Customs clearance inspection)</option>
-                            <option value="WEATHER_DELAY">WEATHER_DELAY (Typhoon / storm alert)</option>
-                            <option value="PORT_CONGESTION">PORT_CONGESTION (Berth waiting time)</option>
-                            <option value="DAMAGED">DAMAGED (Cargo damage reported)</option>
-                            <option value="MISROUTED">MISROUTED (Cargo off-loaded at wrong hub)</option>
-                            <option value="DOCUMENTATION_ISSUE">DOCUMENTATION_ISSUE (Import certificate missing)</option>
+                            <option value="CUSTOMS_HOLD">CUSTOMS_HOLD (Pemeriksaan / Tertahan di Bea Cukai)</option>
+                            <option value="WEATHER_DELAY">WEATHER_DELAY (Peringatan Badai / Cuaca Buruk)</option>
+                            <option value="PORT_CONGESTION">PORT_CONGESTION (Antrean / Kongesti Dermaga Pelabuhan)</option>
+                            <option value="DAMAGED">DAMAGED (Kerusakan Fisik pada Kontainer / Kargo)</option>
+                            <option value="MISROUTED">MISROUTED (Kargo Salah Jalur / Salah Pelabuhan Transit)</option>
+                            <option value="DOCUMENTATION_ISSUE">DOCUMENTATION_ISSUE (Sertifikat Impor / Dokumen Manifes Kurang)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Severity *</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Tingkat Keparahan (Severity) *</label>
                         <select name="severity" required class="w-full text-xs rounded-lg border-slate-300">
-                            <option value="LOW">LOW</option>
-                            <option value="MEDIUM" selected>MEDIUM</option>
-                            <option value="HIGH">HIGH</option>
+                            <option value="LOW">LOW (Rendah - Tidak Berpengaruh Signifikan)</option>
+                            <option value="MEDIUM" selected>MEDIUM (Sedang - Keterlambatan Waktu)</option>
+                            <option value="HIGH">HIGH (Tinggi - Kritis & Berpotensi Merugikan)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Detailed Description *</label>
-                        <textarea name="description" rows="3" required placeholder="Explain the disruption cause..." class="w-full text-xs rounded-lg border-slate-300"></textarea>
+                        <label class="block font-semibold text-slate-700 mb-1">Deskripsi Rinci Kendala *</label>
+                        <textarea name="description" rows="3" required placeholder="Jelaskan penyebab kendala dan kondisi kargo saat ini..." class="w-full text-xs rounded-lg border-slate-300"></textarea>
                     </div>
                     <div class="pt-2 flex justify-end gap-2">
-                        <button type="button" onclick="document.getElementById('exceptionModal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg text-slate-600 bg-slate-100 font-semibold">Cancel</button>
-                        <button type="submit" class="px-4 py-1.5 rounded-lg text-white bg-rose-600 font-bold hover:bg-rose-700">Flag Disruption</button>
+                        <button type="button" onclick="document.getElementById('exceptionModal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg text-slate-600 bg-slate-100 font-semibold">Batal</button>
+                        <button type="submit" class="px-4 py-1.5 rounded-lg text-white bg-rose-600 font-bold hover:bg-rose-700">Laporkan Kendala</button>
                     </div>
                 </form>
             </div>
@@ -494,7 +513,7 @@
                         <span style="color: #64748b;">${pt.city}</span><br>
                         <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 4px 0;">
                         <strong>Status:</strong> ${pt.status}<br>
-                        <strong>Time:</strong> ${pt.timestamp || 'N/A'}<br>
+                        <strong>Waktu:</strong> ${pt.timestamp || 'N/A'}<br>
                         <em>${pt.description || ''}</em>
                     </div>
                 `);

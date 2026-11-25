@@ -67,7 +67,7 @@ class ExceptionController extends Controller
         $this->exceptionService->createException($shipment, $validated, $user);
 
         return redirect()->route('shipments.show', $shipment->id)
-            ->with('success', 'Exception reported and flagged successfully.');
+            ->with('success', 'Kendala pengiriman berhasil dilaporkan.');
     }
 
     /**
@@ -86,6 +86,6 @@ class ExceptionController extends Controller
         $this->exceptionService->updateException($exception, $validated, $user);
 
         return redirect()->route('shipments.show', $exception->shipment_id)
-            ->with('success', 'Exception status updated successfully.');
+            ->with('success', 'Status kendala pengiriman berhasil diperbarui.');
     }
 }

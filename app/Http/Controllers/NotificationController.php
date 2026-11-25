@@ -31,7 +31,7 @@ class NotificationController extends Controller
             'read_at' => now(),
         ]);
 
-        return back()->with('success', 'Notification marked as read.');
+        return back()->with('success', 'Notifikasi telah ditandai telah dibaca.');
     }
 
     public function markAllAsRead(Request $request): RedirectResponse
@@ -45,6 +45,6 @@ class NotificationController extends Controller
                 'read_at' => now(),
             ]);
 
-        return back()->with('success', 'All notifications marked as read.');
+        return back()->with('success', 'Semua notifikasi telah ditandai telah dibaca.');
     }
 }

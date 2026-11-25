@@ -38,6 +38,6 @@ class TrackingController extends Controller
         }
 
         return redirect()->route('shipments.show', $shipment->id)
-            ->with('success', 'Tracking event logged successfully.');
+            ->with('success', 'Titik pelacakan (tracking checkpoint) berhasil dicatat.');
     }
 }

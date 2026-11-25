@@ -35,6 +35,6 @@ class CarrierController extends Controller
         $carrier = Carrier::create($validated);
         AuditService::log($user, 'CREATE', Carrier::class, $carrier->id, [], $carrier->toArray());
 
-        return back()->with('success', "Carrier {$carrier->name} created successfully.");
+        return back()->with('success', "Ekspedisi {$carrier->name} berhasil ditambahkan.");
     }
 }
