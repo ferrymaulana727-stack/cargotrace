@@ -55,10 +55,10 @@ Route::middleware(['auth'])->group(function () {
     // -------------------------------------------------------------
     // Carriers & Locations
     // -------------------------------------------------------------
-    Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index');
+    Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index')->middleware('role:admin,operator');
     Route::post('/carriers', [CarrierController::class, 'store'])->name('carriers.store')->middleware('role:admin');
 
-    Route::get('/locations', [LocationController::class, 'index'])->name('locations.index');
+    Route::get('/locations', [LocationController::class, 'index'])->name('locations.index')->middleware('role:admin,operator');
     Route::post('/locations', [LocationController::class, 'store'])->name('locations.store')->middleware('role:admin');
 
     // -------------------------------------------------------------
