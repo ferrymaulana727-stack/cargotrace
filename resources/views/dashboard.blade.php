@@ -26,74 +26,74 @@
             <!-- 1. Executive Summary Metric Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <!-- Total Shipments -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between">
+                <a href="{{ route('shipments.index') }}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between hover:shadow-md hover:border-indigo-300 transition-all duration-150 cursor-pointer group">
                     <div>
                         <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Pengiriman</p>
                         <p class="text-3xl font-extrabold text-slate-900 mt-1">{{ $totalShipments }}</p>
                         <p class="text-xs text-slate-400 mt-1">Total kargo terkelola</p>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-100 transition-colors">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
                     </div>
-                </div>
+                </a>
 
                 <!-- In Transit -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between">
+                <a href="{{ route('shipments.index', ['status' => 'IN_TRANSIT']) }}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between hover:shadow-md hover:border-blue-300 transition-all duration-150 cursor-pointer group">
                     <div>
                         <p class="text-xs font-semibold text-blue-600 uppercase tracking-wider">Dalam Perjalanan</p>
                         <p class="text-3xl font-extrabold text-blue-700 mt-1">{{ $inTransitCount }}</p>
                         <p class="text-xs text-slate-400 mt-1">Sedang dalam pergerakan</p>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                     </div>
-                </div>
+                </a>
 
                 <!-- Delivered -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between">
+                <a href="{{ route('shipments.index', ['status' => 'DELIVERED']) }}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between hover:shadow-md hover:border-emerald-300 transition-all duration-150 cursor-pointer group">
                     <div>
                         <p class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Terkirim</p>
                         <p class="text-3xl font-extrabold text-emerald-700 mt-1">{{ $deliveredCount }}</p>
                         <p class="text-xs text-slate-400 mt-1">Berhasil sampai tujuan</p>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-100 transition-colors">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
                     </div>
-                </div>
+                </a>
 
                 <!-- Delayed & Delay Rate -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between">
+                <a href="{{ route('shipments.index', ['is_delayed' => '1']) }}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between hover:shadow-md hover:border-rose-300 transition-all duration-150 cursor-pointer group">
                     <div>
                         <p class="text-xs font-semibold text-rose-600 uppercase tracking-wider">Terlambat</p>
                         <p class="text-3xl font-extrabold text-rose-700 mt-1">{{ $delayedCount }}</p>
                         <p class="text-xs text-rose-600 font-semibold mt-1">Rasio: {{ $delayRate }}%</p>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:bg-rose-100 transition-colors">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
-                </div>
+                </a>
 
                 <!-- Open Exceptions -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between">
+                <a href="{{ route('exceptions.index') }}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex items-center justify-between hover:shadow-md hover:border-amber-300 transition-all duration-150 cursor-pointer group">
                     <div>
                         <p class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Kendala Terbuka</p>
                         <p class="text-3xl font-extrabold text-amber-700 mt-1">{{ $openExceptionsCount }}</p>
                         <p class="text-xs text-amber-600 font-semibold mt-1">Rasio: {{ $exceptionRate }}%</p>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-100 transition-colors">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                         </svg>
                     </div>
-                </div>
+                </a>
             </div>
 
             <!-- 2. Unique Group Scenario Configurations & KPIs (Slide 23 PPT) -->
