@@ -25,17 +25,19 @@ class ShipmentService
         $year = now()->year;
         $prefix = "CT-{$year}-";
 
-        // Find the highest existing sequence for this year
-        $last = Shipment::withTrashed()
+        // Find the highest existing sequence for this year across any SQL dialect
+        $numbers = Shipment::withTrashed()
             ->where('shipment_number', 'like', "{$prefix}%")
-            ->orderByRaw('CAST(SUBSTRING(shipment_number, ?) AS UNSIGNED) DESC', [strlen($prefix) + 1])
             ->lockForUpdate()
-            ->value('shipment_number');
+            ->pluck('shipment_number');
 
         $sequence = 1;
-        if ($last) {
-            $parts    = explode('-', $last);
-            $sequence = ((int) end($parts)) + 1;
+        foreach ($numbers as $num) {
+            $parts = explode('-', $num);
+            $val   = (int) end($parts);
+            if ($val >= $sequence) {
+                $sequence = $val + 1;
+            }
         }
 
         return $prefix . str_pad((string) $sequence, 5, '0', STR_PAD_LEFT);

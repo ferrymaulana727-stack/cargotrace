@@ -1,0 +1,16 @@
+/.git
+/.gitignore
+/.phpunit.cache
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/logs/*
+/vendor
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+CargoTrace_Postman_Collection.json
+PANDUAN_BELAJAR_CARGOTRACE.md
