@@ -4,13 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreShipmentRequest;
+use App\Http\Requests\ShipmentIndexRequest;
 use App\Http\Requests\UpdateShipmentRequest;
 use App\Models\Shipment;
-use App\Services\AuditService;
 use App\Services\ShipmentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 
 class ShipmentController extends Controller
@@ -24,23 +23,11 @@ class ShipmentController extends Controller
      * List shipments with server-side pagination, search, and filtering.
      * Role-scoped: Customer sees only their own; Admin & Operator see all.
      */
-    public function index(Request $request): JsonResponse
+    public function index(ShipmentIndexRequest $request): JsonResponse
     {
         $user = $request->user();
 
-        $filters = $request->only([
-            'status',
-            'carrier_id',
-            'origin_location_id',
-            'destination_location_id',
-            'is_delayed',
-            'search',
-            'date_from',
-            'date_to',
-            'sort_by',
-            'sort_dir',
-            'per_page',
-        ]);
+        $filters = $request->validated();
 
         $shipments = $this->shipmentService->getShipmentsForUser($user, $filters);
 
@@ -98,8 +85,8 @@ class ShipmentController extends Controller
             'destinationLocation',
             'items',
             'trackingEvents.location',
-            'trackingEvents.createdBy',
-            'exceptions.reportedBy',
+            'trackingEvents.createdBy:id,name',
+            'exceptions.reportedBy:id,name',
         ])->find($id);
 
         if (! $shipment) {
@@ -151,31 +138,11 @@ class ShipmentController extends Controller
             ], 403);
         }
 
-        $validated = $request->validated();
-
-        // If status update is requested
-        if ($request->has('status') && $request->input('status') !== $shipment->status) {
-            try {
-                $this->shipmentService->updateStatus($shipment, $request->input('status'), $user);
-            } catch (InvalidArgumentException $e) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $e->getMessage(),
-                ], 422);
-            }
+        try {
+            $shipment = $this->shipmentService->updateShipment($shipment, $request->validated(), $user);
+        } catch (InvalidArgumentException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         }
-
-        $oldData = $shipment->toArray();
-        $shipment->update($validated);
-
-        AuditService::log(
-            $user,
-            'UPDATE',
-            Shipment::class,
-            $shipment->id,
-            $oldData,
-            $shipment->toArray()
-        );
 
         return response()->json([
             'success' => true,
@@ -209,8 +176,7 @@ class ShipmentController extends Controller
             ], 403);
         }
 
-        AuditService::log($user, 'DELETE', Shipment::class, $shipment->id, $shipment->toArray(), []);
-        $shipment->delete();
+        $this->shipmentService->deleteShipment($shipment, $user);
 
         return response()->json([
             'success' => true,

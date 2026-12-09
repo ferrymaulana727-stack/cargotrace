@@ -97,7 +97,7 @@ class TrackingController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Tracking event added successfully.',
-            'data'    => $event->load(['location', 'createdBy']),
+            'data'    => $event->load(['location', 'createdBy:id,name']),
         ], 201);
     }
 }

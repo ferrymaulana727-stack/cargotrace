@@ -3,19 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreShipmentRequest;
+use App\Http\Requests\ShipmentIndexRequest;
 use App\Http\Requests\UpdateShipmentRequest;
 use App\Models\Carrier;
 use App\Models\Location;
 use App\Models\ScenarioConfig;
 use App\Models\Shipment;
 use App\Models\User;
-use App\Services\AuditService;
 use App\Services\ExternalApiService;
 use App\Services\ShipmentService;
 use App\Services\TrackingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use InvalidArgumentException;
 
@@ -30,24 +29,11 @@ class ShipmentController extends Controller
     /**
      * Display a paginated list of shipments with search, filtering, and sorting.
      */
-    public function index(Request $request): View
+    public function index(ShipmentIndexRequest $request): View
     {
         $user = $request->user();
 
-        $filters = $request->only([
-            'status',
-            'carrier_id',
-            'scenario_config_id',
-            'origin_location_id',
-            'destination_location_id',
-            'is_delayed',
-            'search',
-            'date_from',
-            'date_to',
-            'sort_by',
-            'sort_dir',
-            'per_page',
-        ]);
+        $filters = $request->validated();
 
         $shipments = $this->shipmentService->getShipmentsForUser($user, $filters);
 
@@ -123,17 +109,21 @@ class ShipmentController extends Controller
 
         // Current location from latest valid tracking event
         $latestEvent = $timeline->last();
-        $currentLocation = $latestEvent?->location ?? $shipment->originLocation;
+        $locationEvent = $timeline->last(fn ($event) => $event->location
+            || ($event->latitude !== null && $event->longitude !== null));
+        $currentLocation = $locationEvent?->location ?? ($locationEvent ? null : $shipment->originLocation);
+        $weatherLat = $locationEvent?->latitude ?? $currentLocation?->latitude;
+        $weatherLng = $locationEvent?->longitude ?? $currentLocation?->longitude;
 
         // Fetch live contextual weather for current location (or origin)
         $weatherData = [
             'available' => false,
             'message'   => 'Coordinates not available for weather query.',
         ];
-        if ($currentLocation && $currentLocation->latitude && $currentLocation->longitude) {
+        if ($weatherLat !== null && $weatherLng !== null) {
             $weatherData = $this->externalApiService->getWeather(
-                (float) $currentLocation->latitude,
-                (float) $currentLocation->longitude
+                (float) $weatherLat,
+                (float) $weatherLng
             );
         }
 
@@ -141,7 +131,7 @@ class ShipmentController extends Controller
         $mapPoints = [];
 
         // Origin
-        if ($shipment->originLocation && $shipment->originLocation->latitude) {
+        if ($shipment->originLocation?->latitude !== null && $shipment->originLocation?->longitude !== null) {
             $mapPoints[] = [
                 'type'        => 'origin',
                 'name'        => "Origin: {$shipment->originLocation->name}",
@@ -156,13 +146,15 @@ class ShipmentController extends Controller
 
         // Waypoints from tracking events
         foreach ($timeline as $ev) {
-            if ($ev->latitude && $ev->longitude) {
+            $lat = $ev->latitude ?? $ev->location?->latitude;
+            $lng = $ev->longitude ?? $ev->location?->longitude;
+            if ($lat !== null && $lng !== null) {
                 $mapPoints[] = [
                     'type'        => 'waypoint',
                     'name'        => $ev->location?->name ?? 'Transit Checkpoint',
                     'city'        => $ev->location ? "{$ev->location->city}, {$ev->location->country}" : 'In Transit',
-                    'lat'         => (float) $ev->latitude,
-                    'lng'         => (float) $ev->longitude,
+                    'lat'         => (float) $lat,
+                    'lng'         => (float) $lng,
                     'status'      => $ev->status,
                     'timestamp'   => $ev->occurred_at?->format('d M Y H:i'),
                     'description' => $ev->description,
@@ -171,7 +163,7 @@ class ShipmentController extends Controller
         }
 
         // Destination
-        if ($shipment->destinationLocation && $shipment->destinationLocation->latitude) {
+        if ($shipment->destinationLocation?->latitude !== null && $shipment->destinationLocation?->longitude !== null) {
             $mapPoints[] = [
                 'type'        => 'destination',
                 'name'        => "Destination: {$shipment->destinationLocation->name}",
@@ -186,7 +178,11 @@ class ShipmentController extends Controller
 
         $locations = Location::where('is_active', true)->orderBy('name')->get();
 
+        $journey = $timeline->concat($shipment->exceptions)
+            ->sortBy(fn ($entry) => ($entry->occurred_at ?? $entry->detected_at)->getTimestamp());
+
         return view('shipments.show', compact(
+            'journey',
             'shipment',
             'timeline',
             'latestEvent',
@@ -226,12 +222,11 @@ class ShipmentController extends Controller
         }
 
         $shipment = Shipment::findOrFail($id);
-        $old = $shipment->toArray();
-
-        $validated = $request->validated();
-        $shipment->update($validated);
-
-        AuditService::log($user, 'UPDATE', Shipment::class, $shipment->id, $old, $shipment->toArray());
+        try {
+            $this->shipmentService->updateShipment($shipment, $request->validated(), $user);
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['status' => $e->getMessage()])->withInput();
+        }
 
         return redirect()->route('shipments.show', $shipment->id)
             ->with('success', 'Data pengiriman berhasil diperbarui.');
@@ -274,8 +269,7 @@ class ShipmentController extends Controller
         }
 
         $shipment = Shipment::findOrFail($id);
-        AuditService::log($user, 'DELETE', Shipment::class, $shipment->id, $shipment->toArray(), []);
-        $shipment->delete();
+        $this->shipmentService->deleteShipment($shipment, $user);
 
         return redirect()->route('shipments.index')
             ->with('success', "Pengiriman #{$shipment->shipment_number} berhasil dihapus.");

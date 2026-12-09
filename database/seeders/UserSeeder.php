@@ -44,6 +44,11 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($users as $user) {
+            if (app()->environment('production')) {
+                $user['password'] = Hash::make(\Illuminate\Support\Str::random(48));
+                User::firstOrCreate(['email' => $user['email']], $user);
+                continue;
+            }
             User::updateOrCreate(['email' => $user['email']], $user);
         }
     }

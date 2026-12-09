@@ -3,8 +3,6 @@
 [![Laravel Version](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%2B%20%2F%208.5-blue.svg)](https://php.net)
 [![Database](https://img.shields.io/badge/Database-MariaDB%2010.11%20%2F%20MySQL%208.0%2B-orange.svg)](https://mariadb.org)
-[![Testing](https://img.shields.io/badge/Tests-123%20passed%20%2F%200%20failures-brightgreen.svg)]()
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > **UAS Web Programming 2 — Comprehensive Capstone Project**  
 > An enterprise-grade, end-to-end logistics visibility platform engineered with Laravel 12, Tailwind CSS, Leaflet.js, Open-Meteo, and MariaDB.
@@ -210,12 +208,12 @@ $$\text{delayMinutes} = \text{round}\left(\frac{\text{estimatedArrival.timestamp
 $$\text{delayHours} = \frac{\text{delayMinutes}}{60}$$
 
 **Severity Classification**:
-- $\text{delayHours} \le 0$: `ON_TIME`
+- $\text{delayHours} \le 0$: on time (no delay severity)
 - $0 < \text{delayHours} \le 6$: `LOW`
 - $6 < \text{delayHours} \le 24$: `MEDIUM`
 - $\text{delayHours} > 24$: `HIGH`
 
-Furthermore, if $\text{delayHours} \ge \text{scenario.delay\_threshold\_hours}$, the shipment is automatically tagged as **Breached SLA Threshold** on the dashboard.
+A positive ETA difference marks a late shipment. After delivery, actual arrival is used in place of ETA. A shipment exceeds its scenario threshold only when delay minutes are strictly greater than the configured hours multiplied by 60. The details page shows that condition and each dashboard profile reports a count.
 
 ### C. Unified Scenario Configurations (Slide 23)
 Instead of forcing 3 fragmented codebases, CargoTrace unifies all three required final exam groups via dynamic database configuration:
@@ -244,7 +242,7 @@ Instead of forcing 3 fragmented codebases, CargoTrace unifies all three required
 
 ### Step 1: Clone Repository & Install Dependencies
 ```bash
-git clone https://github.com/your-username/cargotrace.git
+git clone https://github.com/ferrymaulana727-stack/cargotrace.git
 cd cargotrace
 
 # Install PHP dependencies
@@ -300,7 +298,7 @@ The database seeder automatically creates pre-configured accounts with identical
 
 ---
 
-## 8. Automated Test Suite (123 Assertions)
+## 8. Automated Test Suite
 
 CargoTrace features automated integration and feature tests run against an isolated SQLite in-memory database:
 
@@ -317,7 +315,7 @@ php artisan test
 
 ---
 
-## 9. REST API Specification (18 Endpoints)
+## 9. REST API Specification
 
 All API routes are prefixed with `/api` and require `Accept: application/json`. Protected endpoints require `Authorization: Bearer <token>`.
 
@@ -358,14 +356,16 @@ A complete, ready-to-import Postman Collection is included at:
 
 1. **Authentication & Password Hashing**: Passwords securely hashed with Bcrypt (cost factor 12).
 2. **Cross-Site Request Forgery (CSRF)**: All web forms protected with `@csrf` token validation.
-3. **Cross-Site Scripting (XSS)**: Blade templating uses auto-escaping `{{ }}` on all user inputs.
-4. **SQL Injection Defense**: 100% Eloquent ORM parameterized queries; raw query strings are strictly prohibited.
-5. **Multi-Tenant Customer Isolation**: Enforced via `app/Policies/ShipmentPolicy.php` and `app/Http/Middleware/CheckRole.php`. Unauthorized access immediately aborts with `HTTP 403 Forbidden`.
-6. **Immutable Audit Logs**: Every shipment status modification, tracking addition, and exception resolution generates an audit log record with actor ID, IP address, and JSON diffs.
+3. **Cross-Site Scripting (XSS)**: Blade escapes regular output, Laravel `Js::from` serializes map data, and the Leaflet popup renders dynamic lines using `textContent`.
+4. **Query safety**: Shipment filters use Eloquent bindings and an explicit allowlist for sort columns and directions.
+5. **Customer isolation**: Web middleware restricts staff routes. Shipment and exception queries and controller checks scope customer records to their owners. API registration always creates customer accounts.
+6. **Audit trail**: Shipment status changes, tracking, exceptions, and administrative edits record the actor, entity, action, and timestamp. Shipment and exception services write audit records with business changes in database transactions.
 
 ---
 
 ## 11. Production Deployment Guidelines
+
+Use the [production runbook](docs/DEPLOYMENT.md) for alwaysdata or Docker. The production seed generates unshared random passwords for synthetic users. Provision a deliberately scoped account with `php artisan cargo:account` in the host's terminal. See [verification and demo](docs/VERIFICATION.md) and the [data dictionary](docs/DATA_DICTIONARY.md).
 
 When deploying to a public environment (e.g., VPS, Railway, Render, Fly.io, or AWS EC2):
 1. **Turn Off Debugging**: Set `APP_DEBUG=false` and `APP_ENV=production` in `.env`.
@@ -385,6 +385,8 @@ When deploying to a public environment (e.g., VPS, Railway, Render, Fly.io, or A
 ---
 
 ## 12. Attribution & Open Source Licenses
+
+The Laravel project scaffold and web authentication build on Laravel and Laravel Breeze. Framework and frontend assets are credited to their maintainers. The application's sample shipments and accounts are synthetic.
 
 - **OpenStreetMap Data**: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licensed under the Open Database License (ODbL).
 - **Leaflet.js**: Created by Volodymyr Agafonkin, licensed under BSD-2-Clause.

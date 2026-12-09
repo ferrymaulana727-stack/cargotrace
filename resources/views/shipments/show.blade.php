@@ -124,6 +124,7 @@
                         <h4 class="text-sm font-bold text-rose-800">Peringatan Keterlambatan Operasional — Tingkat Keparahan: {{ $shipment->delay_severity }}</h4>
                         <p class="text-xs text-rose-700 mt-0.5">{{ $shipment->delay_reason ?? 'Estimasi waktu tiba kargo melebihi ambang batas jadwal yang ditentukan.' }}</p>
                         <p class="text-xs text-rose-600 mt-1 font-medium">
+                            @if($shipment->exceedsScenarioThreshold()) <strong>Ambang skenario terlampaui.</strong> @endif
                             Jadwal Tiba: {{ $shipment->expected_arrival?->format('d M Y H:i') }} &bull; Estimasi Tiba: {{ $shipment->estimated_arrival?->format('d M Y H:i') }} &bull; Durasi Keterlambatan: {{ round($shipment->delay_duration_minutes / 60, 1) }} jam.
                         </p>
                     </div>
@@ -157,7 +158,7 @@
                         <!-- Location under observation -->
                         <div class="mt-3">
                             <p class="text-xs text-slate-400">Lokasi / Checkpoint Terkini:</p>
-                            <p class="text-sm font-bold text-slate-800 mt-0.5">{{ $currentLocation?->name ?? 'Pelabuhan Asal' }}</p>
+                            <p class="text-sm font-bold text-slate-800 mt-0.5">{{ $currentLocation?->name ?? ($weatherLat !== null && $weatherLng !== null ? "$weatherLat, $weatherLng" : 'Lokasi belum tersedia') }}</p>
                             <p class="text-xs text-slate-500">{{ $currentLocation?->city }}, {{ $currentLocation?->country }}</p>
                         </div>
 
@@ -219,7 +220,14 @@
 
                     <!-- Timeline List -->
                     <div class="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
-                        @forelse($timeline as $event)
+                        @forelse($journey as $event)
+                            @if($event instanceof \App\Models\ShipmentException)
+                                <div class="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+                                    <strong>Kendala · {{ $event->exception_type }} · {{ $event->status }}</strong>
+                                    <p>{{ $event->detected_at->format('d M Y, H:i') }} UTC · {{ $event->description }}</p>
+                                </div>
+                                @continue
+                            @endif
                             <div class="relative">
                                 <!-- Marker Dot -->
                                 <div class="absolute -left-[27px] top-1 w-4 h-4 rounded-full border-2 border-white
@@ -247,7 +255,7 @@
                                     <div class="mt-2 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-400">
                                         <span>
                                             📍 {{ $event->location?->name ?? 'Titik Koordinat Waypoint' }}
-                                            @if($event->latitude)
+                                            @if($event->latitude !== null && $event->longitude !== null)
                                                 ({{ $event->latitude }}, {{ $event->longitude }})
                                             @endif
                                         </span>
@@ -305,6 +313,14 @@
                                     <div class="mt-2 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-400">
                                         <span>Status: <strong class="text-slate-700">{{ $ex->status }}</strong></span>
                                         @if(($ex->status !== 'RESOLVED') && (Auth::user()->isAdmin() || Auth::user()->isOperator()))
+                                            @if($ex->status === 'OPEN')
+                                                <form method="POST" action="{{ route('exceptions.update', $ex->id) }}">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="hidden" name="status" value="INVESTIGATING">
+                                                    <button type="submit" class="font-bold text-amber-700 hover:underline">Mulai investigasi</button>
+                                                </form>
+                                            @endif
                                             <form method="POST" action="{{ route('exceptions.update', $ex->id) }}" class="inline">
                                                 @csrf
                                                 @method('PATCH')
@@ -382,12 +398,9 @@
                         <input type="text" name="event_type" required placeholder="cth: PEMERIKSAAN_BEA_CUKAI, BERANGKAT_DARI_PELABUHAN" class="w-full text-xs rounded-lg border-slate-300" />
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Status pada Checkpoint Ini *</label>
-                        <select name="status" required class="w-full text-xs rounded-lg border-slate-300">
-                            @foreach(['CREATED' => 'DIBUAT', 'BOOKED' => 'DIPESAN', 'PICKED_UP' => 'DIJEMPUT', 'IN_TRANSIT' => 'DALAM PERJALANAN', 'DELIVERED' => 'TERKIRIM'] as $stVal => $stName)
-                                <option value="{{ $stVal }}" @selected($shipment->status === $stVal)>{{ $stName }} ({{ $stVal }})</option>
-                            @endforeach
-                        </select>
+                        <p class="font-semibold text-slate-700">Status checkpoint</p>
+                        <p>{{ $statusLabels[$shipment->status] ?? $shipment->status }}</p>
+                        <input type="hidden" name="status" value="{{ $shipment->status }}">
                     </div>
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1">Lokasi Singgah / Pelabuhan</label>
@@ -436,12 +449,12 @@
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1">Jenis Kendala (Exception Type) *</label>
                         <select name="exception_type" required class="w-full text-xs rounded-lg border-slate-300">
-                            <option value="CUSTOMS_HOLD">CUSTOMS_HOLD (Pemeriksaan / Tertahan di Bea Cukai)</option>
-                            <option value="WEATHER_DELAY">WEATHER_DELAY (Peringatan Badai / Cuaca Buruk)</option>
-                            <option value="PORT_CONGESTION">PORT_CONGESTION (Antrean / Kongesti Dermaga Pelabuhan)</option>
-                            <option value="DAMAGED">DAMAGED (Kerusakan Fisik pada Kontainer / Kargo)</option>
-                            <option value="MISROUTED">MISROUTED (Kargo Salah Jalur / Salah Pelabuhan Transit)</option>
-                            <option value="DOCUMENTATION_ISSUE">DOCUMENTATION_ISSUE (Sertifikat Impor / Dokumen Manifes Kurang)</option>
+                            <option value="CUSTOMS_HOLD" @selected(old('exception_type', $shipment->scenarioConfig?->primary_exception_type) === 'CUSTOMS_HOLD')>CUSTOMS_HOLD (Pemeriksaan / Tertahan di Bea Cukai)</option>
+                            <option value="WEATHER_DELAY" @selected(old('exception_type', $shipment->scenarioConfig?->primary_exception_type) === 'WEATHER_DELAY')>WEATHER_DELAY (Peringatan Badai / Cuaca Buruk)</option>
+                            <option value="PORT_CONGESTION" @selected(old('exception_type', $shipment->scenarioConfig?->primary_exception_type) === 'PORT_CONGESTION')>PORT_CONGESTION (Antrean / Kongesti Dermaga Pelabuhan)</option>
+                            <option value="DAMAGED" @selected(old('exception_type', $shipment->scenarioConfig?->primary_exception_type) === 'DAMAGED')>DAMAGED (Kerusakan Fisik pada Kontainer / Kargo)</option>
+                            <option value="MISROUTED" @selected(old('exception_type', $shipment->scenarioConfig?->primary_exception_type) === 'MISROUTED')>MISROUTED (Kargo Salah Jalur / Salah Pelabuhan Transit)</option>
+                            <option value="DOCUMENTATION_ISSUE" @selected(old('exception_type', $shipment->scenarioConfig?->primary_exception_type) === 'DOCUMENTATION_ISSUE')>DOCUMENTATION_ISSUE (Sertifikat Impor / Dokumen Manifes Kurang)</option>
                         </select>
                     </div>
                     <div>
@@ -469,7 +482,7 @@
     @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const waypoints = {!! json_encode($mapPoints) !!};
+            const waypoints = {{ Illuminate\Support\Js::from($mapPoints) }};
 
             // Default fallback center: Singapore
             let centerLat = 1.2644;
@@ -507,16 +520,15 @@
                     fillOpacity: 0.9
                 }).addTo(map);
 
-                circleMarker.bindPopup(`
-                    <div style="font-family: inherit; font-size: 12px; line-height: 1.4;">
-                        <strong style="color: #1e293b; font-size: 13px;">${pt.name}</strong><br>
-                        <span style="color: #64748b;">${pt.city}</span><br>
-                        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 4px 0;">
-                        <strong>Status:</strong> ${pt.status}<br>
-                        <strong>Waktu:</strong> ${pt.timestamp || 'N/A'}<br>
-                        <em>${pt.description || ''}</em>
-                    </div>
-                `);
+                const popup = document.createElement('div');
+                for (const value of [pt.name, pt.city, 'Status: ' + pt.status, 'Waktu: ' + (pt.timestamp || 'N/A'), pt.description]) {
+                    if (value) {
+                        const row = document.createElement('div');
+                        row.textContent = value;
+                        popup.appendChild(row);
+                    }
+                }
+                circleMarker.bindPopup(popup);
             });
 
             // Draw polyline connecting all waypoints

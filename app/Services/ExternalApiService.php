@@ -31,7 +31,11 @@ class ExternalApiService
                 $data = $response->json();
                 $current = $data['current'] ?? [];
 
-                $weatherCode = $current['weather_code'] ?? 0;
+                if (!isset($current['weather_code'], $current['temperature_2m'])) {
+                    return ['available' => false, 'message' => 'Live weather data is incomplete.'];
+                }
+
+                $weatherCode = $current['weather_code'];
                 $description = $this->interpretWeatherCode($weatherCode);
 
                 return [

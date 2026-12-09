@@ -43,7 +43,7 @@ class ExceptionController extends Controller
         }
 
         $exceptions = $shipment->exceptions()
-            ->with('reportedBy:id,name,email,role')
+            ->with('reportedBy:id,name')
             ->orderBy('detected_at', 'desc')
             ->get();
 
@@ -89,7 +89,7 @@ class ExceptionController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Exception reported successfully.',
-            'data'    => $exception->load('reportedBy:id,name,email,role'),
+            'data'    => $exception->load('reportedBy:id,name'),
         ], 201);
     }
 
@@ -100,7 +100,7 @@ class ExceptionController extends Controller
      */
     public function update(UpdateExceptionRequest $request, int $id): JsonResponse
     {
-        $exception = ShipmentException::find($id);
+        $exception = ShipmentException::whereHas('shipment')->find($id);
 
         if (! $exception) {
             return response()->json([
@@ -124,7 +124,7 @@ class ExceptionController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Exception updated successfully.',
-            'data'    => $updated->load('reportedBy:id,name,email,role'),
+            'data'    => $updated->load('reportedBy:id,name'),
         ], 200);
     }
 }

@@ -6,6 +6,7 @@ use App\Models\Shipment;
 use App\Models\TrackingEvent;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class TrackingService
@@ -14,7 +15,6 @@ class TrackingService
      * Add a new tracking event to a shipment.
      *
      * Validates that occurred_at is not before the last recorded event.
-     * Updates the shipment's current coordinates if latitude/longitude are provided.
      * Fires an audit log entry.
      *
      * @throws InvalidArgumentException
@@ -24,8 +24,20 @@ class TrackingService
         array $data,
         User $actor
     ): TrackingEvent {
+        return DB::transaction(function () use ($shipment, $data, $actor): TrackingEvent {
+            $shipment = Shipment::query()->lockForUpdate()->findOrFail($shipment->id);
+            return $this->recordEvent($shipment, $data, $actor);
+        });
+    }
+
+    private function recordEvent(Shipment $shipment, array $data, User $actor): TrackingEvent
+    {
+        if (isset($data['status']) && $data['status'] !== $shipment->status) {
+            throw new InvalidArgumentException('Use the shipment status action before recording a checkpoint with that status.');
+        }
+
         // Validate chronological order
-        $lastEvent = $shipment->trackingEvents()->latest('occurred_at')->first();
+        $lastEvent = $shipment->trackingEvents()->reorder('occurred_at', 'desc')->orderByDesc('id')->first();
         $occurredAt = isset($data['occurred_at'])
             ? \Carbon\Carbon::parse($data['occurred_at'])
             : now();
@@ -49,13 +61,6 @@ class TrackingService
             'occurred_at'  => $occurredAt,
         ]);
 
-        // Update shipment current coordinates if provided
-        if (!empty($data['latitude']) && !empty($data['longitude'])) {
-            // Shipment model doesn't have lat/lng columns directly,
-            // but we keep this hook for future extension or if columns are added.
-            // Current location is tracked via the latest TrackingEvent.
-        }
-
         AuditService::log(
             $actor,
             'CREATE',
@@ -75,8 +80,8 @@ class TrackingService
     public function getTimeline(Shipment $shipment): Collection
     {
         return $shipment->trackingEvents()
-            ->with(['location', 'createdBy'])
-            ->orderBy('occurred_at', 'asc')
+            ->with(['location', 'createdBy:id,name'])
+            ->orderBy('id', 'asc')
             ->get();
     }
 }

@@ -1,5 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
+        @if(auth()->user()->isAdmin())
+            <a href="{{ route('administration.index') }}" class="float-right text-sm font-semibold text-indigo-700">Administrasi</a>
+        @endif
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
                 <h2 class="font-bold text-2xl text-slate-800 leading-tight">
@@ -140,7 +143,7 @@
                             <div class="mt-4 pt-3 border-t border-slate-200/80 space-y-1.5 text-xs">
                                 <div class="flex justify-between">
                                     <span class="text-slate-500">Batas Keterlambatan:</span>
-                                    <span class="font-bold text-slate-800">{{ $sc['delay_threshold_hours'] }} Jam</span>
+                                    <span class="font-bold text-slate-800">{{ $sc['delay_threshold_hours'] }} Jam · {{ $sc['sla_breach_count'] }} melampaui ambang</span>
                                 </div>
                                 <div class="flex justify-between">
                                     <span class="text-slate-500">Kendala Utama:</span>

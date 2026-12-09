@@ -9,7 +9,6 @@ use App\Models\Shipment;
 use App\Models\ShipmentException;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -33,7 +32,7 @@ class DashboardController extends Controller
         $delayRate = $totalShipments > 0 ? round(($delayedCount / $totalShipments) * 100, 1) : 0;
 
         // Exceptions Query
-        $exceptionsQuery = ShipmentException::query();
+        $exceptionsQuery = ShipmentException::whereHas('shipment');
         if ($user->isCustomer()) {
             $exceptionsQuery->whereHas('shipment', fn ($q) => $q->where('customer_id', $user->id));
         }
@@ -52,7 +51,7 @@ class DashboardController extends Controller
         }
 
         // Shipments by Carrier (for Chart.js)
-        $carriers = Carrier::where('is_active', true)->get();
+        $carriers = Carrier::orderBy('code')->get();
         $carrierLabels = [];
         $carrierCounts = [];
         foreach ($carriers as $carrier) {
@@ -72,18 +71,17 @@ class DashboardController extends Controller
 
             if ($sc->code === 'GROUP_A') {
                 // Group A KPI: On-time Delivery Rate (%)
-                $deliveredOnTime = (clone $scShipmentsQuery)
-                    ->where('status', 'DELIVERED')
-                    ->where('is_delayed', false)
-                    ->count();
-                $kpiValue = $scTotal > 0 ? round(($deliveredOnTime / $scTotal) * 100, 1) . '%' : 'N/A';
+                $delivered = (clone $scShipmentsQuery)->where('status', 'DELIVERED')->whereNotNull('actual_arrival');
+                $deliveredTotal = (clone $delivered)->count();
+                $deliveredOnTime = $delivered->whereColumn('actual_arrival', '<=', 'expected_arrival')->count();
+                $kpiValue = $deliveredTotal > 0 ? round(($deliveredOnTime / $deliveredTotal) * 100, 1) . '%' : 'N/A';
             } elseif ($sc->code === 'GROUP_B') {
                 // Group B KPI: Average Delay Duration (hours)
                 $avgMinutes = (clone $scShipmentsQuery)->where('is_delayed', true)->avg('delay_duration_minutes');
-                $kpiValue = $avgMinutes ? round($avgMinutes / 60, 1) . ' hours' : '0.0 hours';
+                $kpiValue = $avgMinutes !== null ? round($avgMinutes / 60, 1) . ' hours' : 'N/A';
             } elseif ($sc->code === 'GROUP_C') {
                 // Group C KPI: Exception Resolution Time (hours)
-                $resolvedExceptions = ShipmentException::whereHas('shipment', fn ($q) => $q->where('scenario_config_id', $sc->id))
+                $resolvedExceptions = (clone $exceptionsQuery)->whereIn('shipment_id', (clone $scShipmentsQuery)->select('shipments.id')->withoutEagerLoads())
                     ->where('status', 'RESOLVED')
                     ->whereNotNull('resolved_at')
                     ->get();
@@ -92,7 +90,7 @@ class DashboardController extends Controller
                     $totalHours = 0;
                     foreach ($resolvedExceptions as $ex) {
                         $diff = Carbon::parse($ex->detected_at)->diffInHours(Carbon::parse($ex->resolved_at));
-                        $totalHours += $diff;
+                        $totalHours += max(0, $diff);
                     }
                     $kpiValue = round($totalHours / $resolvedExceptions->count(), 1) . ' hours';
                 } else {
@@ -111,6 +109,7 @@ class DashboardController extends Controller
                 'kpi_metric_name'        => $sc->kpi_metric_name,
                 'kpi_value'              => $kpiValue,
                 'shipment_count'         => $scTotal,
+                'sla_breach_count'       => (clone $scShipmentsQuery)->where('delay_duration_minutes', '>', $sc->delay_threshold_hours * 60)->count(),
             ];
         }
 

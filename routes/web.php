@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\AdministrationController;
 use App\Http\Controllers\CarrierController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExceptionController;
@@ -75,6 +76,13 @@ Route::middleware(['auth'])->group(function () {
 
     // -------------------------------------------------------------
     // Profile
+    Route::middleware('role:admin')->prefix('administration')->name('administration.')->group(function () {
+        Route::get('/', [AdministrationController::class, 'index'])->name('index');
+        Route::patch('/users/{user}', [AdministrationController::class, 'updateUser'])->name('users.update');
+        Route::patch('/scenarios/{scenario}', [AdministrationController::class, 'updateScenario'])->name('scenarios.update');
+        Route::patch('/carriers/{carrier}', [AdministrationController::class, 'updateCarrier'])->name('carriers.update');
+        Route::patch('/locations/{location}', [AdministrationController::class, 'updateLocation'])->name('locations.update');
+    });
     // -------------------------------------------------------------
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

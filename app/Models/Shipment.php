@@ -62,6 +62,13 @@ class Shipment extends Model
     // --- RELASI KE TABEL LAIN ---
 
     // Shipment ini mengikuti skenario mana (A/B/C)?
+    public function exceedsScenarioThreshold(): bool
+    {
+        $hours = $this->scenarioConfig?->delay_threshold_hours ?? 12;
+
+        return $this->delay_duration_minutes > $hours * 60;
+    }
+
     public function scenarioConfig(): BelongsTo
     {
         return $this->belongsTo(ScenarioConfig::class);

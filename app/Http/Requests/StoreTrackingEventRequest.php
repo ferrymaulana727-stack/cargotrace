@@ -26,8 +26,8 @@ class StoreTrackingEventRequest extends FormRequest
             'event_type'    => ['nullable', 'string', 'max:100'],
             'description'   => ['required', 'string', 'max:500'],
             'occurred_at'   => ['required', 'date', 'before_or_equal:now'],
-            'latitude'      => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude'     => ['nullable', 'numeric', 'between:-180,180'],
+            'latitude'      => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
+            'longitude'     => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
             'notes'         => ['nullable', 'string', 'max:1000'],
         ];
     }

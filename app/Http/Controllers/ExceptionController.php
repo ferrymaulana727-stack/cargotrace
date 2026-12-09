@@ -24,7 +24,7 @@ class ExceptionController extends Controller
     {
         $user = $request->user();
 
-        $query = ShipmentException::with(['shipment.carrier', 'shipment.customer', 'reportedBy'])
+        $query = ShipmentException::whereHas('shipment')->with(['shipment.carrier', 'shipment.customer', 'reportedBy'])
             ->orderBy('detected_at', 'desc');
 
         if ($user->isCustomer()) {
@@ -80,7 +80,7 @@ class ExceptionController extends Controller
             abort(403, 'Customers cannot update exceptions.');
         }
 
-        $exception = ShipmentException::findOrFail($id);
+        $exception = ShipmentException::whereHas('shipment')->findOrFail($id);
         $validated = $request->validated();
 
         $this->exceptionService->updateException($exception, $validated, $user);

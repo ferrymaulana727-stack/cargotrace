@@ -5,13 +5,12 @@ namespace App\Services;
 use App\Models\Shipment;
 use App\Models\ShipmentException;
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ExceptionService
 {
-    public function __construct(
-        private readonly AuditService $auditService
-    ) {}
-
     /**
      * Create a new shipment exception.
      */
@@ -20,14 +19,20 @@ class ExceptionService
         array $data,
         User $reporter
     ): ShipmentException {
+        return DB::transaction(fn () => $this->recordException($shipment, $data, $reporter));
+    }
+
+    private function recordException(Shipment $shipment, array $data, User $reporter): ShipmentException
+    {
         /** @var ShipmentException $exception */
         $exception = $shipment->exceptions()->create([
             'reported_by'    => $reporter->id,
             'exception_type' => $data['exception_type'],
             'severity'       => $data['severity'],
-            'status'         => $data['status'] ?? 'OPEN',
+            'status'         => 'OPEN',
             'description'    => $data['description'],
             'detected_at'    => $data['detected_at'] ?? now(),
+            'resolution_notes' => $data['resolution_notes'] ?? null,
         ]);
 
         AuditService::log(
@@ -50,6 +55,14 @@ class ExceptionService
         array $data,
         User $actor
     ): ShipmentException {
+        return DB::transaction(function () use ($exception, $data, $actor): ShipmentException {
+            $exception = ShipmentException::query()->lockForUpdate()->findOrFail($exception->id);
+            return $this->applyUpdate($exception, $data, $actor);
+        });
+    }
+
+    private function applyUpdate(ShipmentException $exception, array $data, User $actor): ShipmentException
+    {
         $old = $exception->toArray();
 
         $updateData = array_filter([
@@ -60,9 +73,18 @@ class ExceptionService
             'resolution_notes' => $data['resolution_notes'] ?? null,
         ], fn ($v) => $v !== null);
 
-        // Auto-set resolved_at when status changes to RESOLVED
-        if (isset($data['status']) && $data['status'] === 'RESOLVED' && !$exception->resolved_at) {
-            $updateData['resolved_at'] = $data['resolved_at'] ?? now();
+        $status = $data['status'] ?? $exception->status;
+        if ($status === 'RESOLVED') {
+            $resolvedAt = Carbon::parse($data['resolved_at'] ?? $exception->resolved_at ?? now());
+            if ($resolvedAt->lt($exception->detected_at) || $resolvedAt->isFuture()) {
+                throw ValidationException::withMessages(['resolved_at' => 'Resolution must be between detection and now.']);
+            }
+            $updateData['resolved_at'] = $resolvedAt;
+        } else {
+            if (!empty($data['resolved_at'])) {
+                throw ValidationException::withMessages(['resolved_at' => 'Resolve the exception before setting its resolution time.']);
+            }
+            $updateData['resolved_at'] = null;
         }
 
         $exception->update($updateData);

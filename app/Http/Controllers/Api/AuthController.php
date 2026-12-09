@@ -22,14 +22,13 @@ class AuthController extends Controller
             'name'     => 'required|string|max:255',
             'email'    => 'required|string|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'role'     => 'sometimes|in:customer,operator,admin',
         ]);
 
         $user = User::create([
             'name'     => $validated['name'],
             'email'    => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role'     => $validated['role'] ?? 'customer',
+            'role'     => 'customer',
         ]);
 
         $token = $user->createToken('cargotrace_api_token')->plainTextToken;
@@ -107,7 +106,10 @@ class AuthController extends Controller
     {
         $user = $request->user();
         if ($user) {
-            $user->currentAccessToken()->delete();
+            $token = $user->currentAccessToken();
+            if ($token instanceof \Laravel\Sanctum\PersonalAccessToken) {
+                $token->delete();
+            }
             AuditService::log($user, 'LOGOUT', User::class, $user->id);
         }
 

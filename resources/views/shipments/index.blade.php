@@ -84,6 +84,37 @@
                         </div>
                     </div>
 
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                        @foreach(['origin_location_id' => 'Asal', 'destination_location_id' => 'Tujuan'] as $field => $label)
+                            <label class="text-xs">{{ $label }}
+                                <select name="{{ $field }}" class="block w-full rounded-lg border-slate-300 text-xs">
+                                    <option value="">Semua lokasi</option>
+                                    @foreach($locations as $location)
+                                        <option value="{{ $location->id }}" @selected(($filters[$field] ?? '') == $location->id)>{{ $location->name }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                        @endforeach
+                        @foreach(['date_from' => 'Berangkat mulai', 'date_to' => 'Berangkat sampai'] as $field => $label)
+                            <label class="text-xs">{{ $label }}
+                                <input type="date" name="{{ $field }}" value="{{ $filters[$field] ?? '' }}" class="block w-full rounded-lg border-slate-300 text-xs">
+                            </label>
+                        @endforeach
+                        <label class="text-xs">Urutkan
+                            <select name="sort_by" class="block w-full rounded-lg border-slate-300 text-xs">
+                                @foreach(['created_at' => 'Waktu dibuat', 'shipment_number' => 'Nomor', 'expected_departure' => 'Keberangkatan', 'expected_arrival' => 'Kedatangan', 'status' => 'Status'] as $value => $label)
+                                    <option value="{{ $value }}" @selected(($filters['sort_by'] ?? 'created_at') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label class="text-xs">Arah
+                            <select name="sort_dir" class="block w-full rounded-lg border-slate-300 text-xs">
+                                <option value="desc">Menurun</option>
+                                <option value="asc" @selected(($filters['sort_dir'] ?? '') === 'asc')>Menaik</option>
+                            </select>
+                        </label>
+                    </div>
+
                     <div class="flex items-center justify-between pt-3 border-t border-slate-100">
                         <div class="text-xs text-slate-500">
                             Menampilkan <span class="font-bold text-slate-700">{{ $shipments->total() }}</span> total data pengiriman

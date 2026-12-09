@@ -23,10 +23,9 @@ class StoreExceptionRequest extends FormRequest
         return [
             'exception_type'  => ['required', 'string', 'in:CUSTOMS_HOLD,WEATHER_DELAY,PORT_CONGESTION,DAMAGED,MISROUTED,DOCUMENTATION_ISSUE'],
             'severity'        => ['required', 'string', 'in:LOW,MEDIUM,HIGH'],
-            'status'          => ['nullable', 'string', 'in:OPEN,INVESTIGATING,RESOLVED'],
+            'status'          => ['nullable', 'string', 'in:OPEN'],
             'description'     => ['required', 'string', 'max:1000'],
-            'detected_at'     => ['nullable', 'date'],
-            'reported_at'     => ['nullable', 'date'],
+            'detected_at'     => ['nullable', 'date', 'before_or_equal:now'],
             'resolution_notes'=> ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -37,7 +36,7 @@ class StoreExceptionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'severity.in'              => 'Severity must be one of: LOW, MEDIUM, HIGH, CRITICAL.',
+            'severity.in'              => 'Severity must be one of: LOW, MEDIUM, HIGH.',
             'reported_at.before_or_equal' => 'Reported date cannot be in the future.',
         ];
     }

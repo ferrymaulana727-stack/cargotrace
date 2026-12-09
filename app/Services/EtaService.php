@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Shipment;
-use Carbon\Carbon;
 
 class EtaService
 {
@@ -22,7 +21,7 @@ class EtaService
     public function calculateDelay(Shipment $shipment): array
     {
         $expected  = $shipment->expected_arrival;
-        $estimated = $shipment->estimated_arrival ?? $expected;
+        $estimated = $shipment->actual_arrival ?? $shipment->estimated_arrival ?? $expected;
 
         // No reference point – cannot determine delay
         if ($expected === null) {
@@ -58,7 +57,6 @@ class EtaService
 
         // Check scenario config threshold if available
         $scenarioThresholdHours = $shipment->scenarioConfig?->delay_threshold_hours ?? 12;
-        $scenarioThresholdMinutes = $scenarioThresholdHours * 60;
 
         $severity = match (true) {
             $delayMinutes <= self::THRESHOLD_LOW    => 'LOW',
@@ -67,7 +65,8 @@ class EtaService
         };
 
         $hours = round($delayMinutes / 60, 1);
-        $reason = "Estimated arrival is {$hours}h later than expected (Scenario threshold: {$scenarioThresholdHours}h).";
+        $basis = $shipment->actual_arrival ? 'Actual arrival' : 'Estimated arrival';
+        $reason = "{$basis} is {$hours}h later than expected (Scenario threshold: {$scenarioThresholdHours}h).";
 
         return [
             'is_delayed'    => true,

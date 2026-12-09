@@ -18,5 +18,26 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        $exceptions->shouldRenderJsonWhen(
+            fn (\Illuminate\Http\Request $request, \Throwable $e) => $request->is('api/*') || $request->expectsJson()
+        );
+        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response) {
+            if (!request()->is('api/*') || $response->getStatusCode() < 400) {
+                return $response;
+            }
+
+            $status = $response->getStatusCode();
+            $body = json_decode($response->getContent(), true) ?: [];
+            $result = [
+                'success' => false,
+                'message' => $status >= 500 ? 'An unexpected server error occurred.' : ($body['message'] ?? 'Request failed.'),
+            ];
+            if ($status === 422 && isset($body['errors'])) {
+                $result['errors'] = $body['errors'];
+            }
+            $response->setContent(json_encode($result));
+            $response->headers->set('Content-Type', 'application/json');
+
+            return $response;
+        });
     })->create();

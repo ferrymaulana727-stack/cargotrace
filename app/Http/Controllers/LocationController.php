@@ -44,7 +44,7 @@ class LocationController extends Controller
         ]);
 
         // Auto-geocode via Nominatim if lat/lng are empty!
-        if (empty($validated['latitude']) || empty($validated['longitude'])) {
+        if (!isset($validated['latitude'], $validated['longitude'])) {
             $geo = $this->externalApiService->geocode("{$validated['city']}, {$validated['country']}");
             if ($geo['available']) {
                 $validated['latitude']  = $geo['latitude'];

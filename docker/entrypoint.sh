@@ -39,8 +39,8 @@ fi
 
 # Ensure a valid 32-byte Laravel APP_KEY exists (normalizes Render generateValue secrets too)
 if [ -z "${APP_KEY}" ]; then
-    echo "WARNING: APP_KEY is not set in environment variables. Generating a temporary key for this boot."
-    export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+    echo "ERROR: Set a persistent APP_KEY before deployment."
+    exit 1
 elif [[ "${APP_KEY}" != base64:* ]] && [ "${#APP_KEY}" -ne 32 ]; then
     export APP_KEY="base64:$(php -r 'echo base64_encode(hash("sha256", getenv("APP_KEY"), true));')"
 fi
@@ -74,11 +74,11 @@ USER_COUNT=$(php -r '
     }
 ')
 
-if [ "${USER_COUNT}" = "0" ]; then
+if [ "${SEED_DEMO_DATA:-false}" = "true" ] && [ "${USER_COUNT}" = "0" ]; then
     echo "Empty database detected. Running initial Demo Seeder..."
     php artisan db:seed --force
 else
-    echo "Existing users found (${USER_COUNT}). Skipping automatic seed."
+    echo "Demo seed disabled or users already exist (${USER_COUNT})."
 fi
 
 # Cache configuration, routes, and Blade views for faster production performance

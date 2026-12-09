@@ -15,6 +15,16 @@
 			"key": "auth_token",
 			"value": "",
 			"type": "string"
+		},
+		{
+			"key": "shipment_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "exception_id",
+			"value": "1",
+			"type": "string"
 		}
 	],
 	"item": [
@@ -26,8 +36,14 @@
 					"request": {
 						"method": "POST",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Content-Type", "value": "application/json"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -35,8 +51,12 @@
 						},
 						"url": {
 							"raw": "{{base_url}}/register",
-							"host": ["{{base_url}}"],
-							"path": ["register"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"register"
+							]
 						}
 					}
 				},
@@ -59,8 +79,14 @@
 					"request": {
 						"method": "POST",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Content-Type", "value": "application/json"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -68,27 +94,12 @@
 						},
 						"url": {
 							"raw": "{{base_url}}/login",
-							"host": ["{{base_url}}"],
-							"path": ["login"]
-						}
-					}
-				},
-				{
-					"name": "Login (Customer)",
-					"request": {
-						"method": "POST",
-						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Content-Type", "value": "application/json"}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"email\": \"customer1@cargotrace.com\",\n    \"password\": \"password\"\n}"
-						},
-						"url": {
-							"raw": "{{base_url}}/login",
-							"host": ["{{base_url}}"],
-							"path": ["login"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"login"
+							]
 						}
 					}
 				},
@@ -97,28 +108,23 @@
 					"request": {
 						"method": "GET",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
 						],
 						"url": {
 							"raw": "{{base_url}}/user",
-							"host": ["{{base_url}}"],
-							"path": ["user"]
-						}
-					}
-				},
-				{
-					"name": "Logout",
-					"request": {
-						"method": "POST",
-						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
-						],
-						"url": {
-							"raw": "{{base_url}}/logout",
-							"host": ["{{base_url}}"],
-							"path": ["logout"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"user"
+							]
 						}
 					}
 				}
@@ -132,16 +138,32 @@
 					"request": {
 						"method": "GET",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
 						],
 						"url": {
 							"raw": "{{base_url}}/shipments?per_page=10&status=IN_TRANSIT",
-							"host": ["{{base_url}}"],
-							"path": ["shipments"],
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shipments"
+							],
 							"query": [
-								{"key": "per_page", "value": "10"},
-								{"key": "status", "value": "IN_TRANSIT"}
+								{
+									"key": "per_page",
+									"value": "10"
+								},
+								{
+									"key": "status",
+									"value": "IN_TRANSIT"
+								}
 							]
 						}
 					}
@@ -151,9 +173,18 @@
 					"request": {
 						"method": "POST",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Content-Type", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -161,23 +192,51 @@
 						},
 						"url": {
 							"raw": "{{base_url}}/shipments",
-							"host": ["{{base_url}}"],
-							"path": ["shipments"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shipments"
+							]
 						}
-					}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    pm.collectionVariables.set(\"shipment_id\", pm.response.json().data.id);",
+									"}"
+								]
+							}
+						}
+					]
 				},
 				{
 					"name": "Get Shipment Detail",
 					"request": {
 						"method": "GET",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
 						],
 						"url": {
-							"raw": "{{base_url}}/shipments/1",
-							"host": ["{{base_url}}"],
-							"path": ["shipments", "1"]
+							"raw": "{{base_url}}/shipments/{{shipment_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipment_id}}"
+							]
 						}
 					}
 				},
@@ -186,33 +245,32 @@
 					"request": {
 						"method": "PATCH",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Content-Type", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"status\": \"IN_TRANSIT\",\n    \"notes\": \"Vessel cleared customs and underway.\"\n}"
+							"raw": "{\n  \"status\": \"BOOKED\",\n  \"notes\": \"Vessel cleared customs and underway.\"\n}"
 						},
 						"url": {
-							"raw": "{{base_url}}/shipments/1",
-							"host": ["{{base_url}}"],
-							"path": ["shipments", "1"]
-						}
-					}
-				},
-				{
-					"name": "Delete Shipment (Soft Delete)",
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
-						],
-						"url": {
-							"raw": "{{base_url}}/shipments/1",
-							"host": ["{{base_url}}"],
-							"path": ["shipments", "1"]
+							"raw": "{{base_url}}/shipments/{{shipment_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipment_id}}"
+							]
 						}
 					}
 				}
@@ -226,13 +284,25 @@
 					"request": {
 						"method": "GET",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
 						],
 						"url": {
-							"raw": "{{base_url}}/shipments/1/tracking",
-							"host": ["{{base_url}}"],
-							"path": ["shipments", "1", "tracking"]
+							"raw": "{{base_url}}/shipments/{{shipment_id}}/tracking",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipment_id}}",
+								"tracking"
+							]
 						}
 					}
 				},
@@ -241,20 +311,46 @@
 					"request": {
 						"method": "POST",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Content-Type", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"location_id\": 2,\n    \"status\": \"IN_TRANSIT\",\n    \"event_type\": \"TRANSIT_CHECKPOINT\",\n    \"latitude\": 1.2644,\n    \"longitude\": 103.8200,\n    \"description\": \"Container scanned at Singapore transshipment terminal.\",\n    \"occurred_at\": \"2026-11-21 14:00:00\"\n}"
+							"raw": "{\n  \"location_id\": 2,\n  \"status\": \"BOOKED\",\n  \"event_type\": \"TRANSIT_CHECKPOINT\",\n  \"latitude\": 1.2644,\n  \"longitude\": 103.82,\n  \"description\": \"Container scanned at Singapore transshipment terminal.\",\n  \"occurred_at\": \"{{event_time}}\"\n}"
 						},
 						"url": {
-							"raw": "{{base_url}}/shipments/1/tracking",
-							"host": ["{{base_url}}"],
-							"path": ["shipments", "1", "tracking"]
+							"raw": "{{base_url}}/shipments/{{shipment_id}}/tracking",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipment_id}}",
+								"tracking"
+							]
 						}
-					}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.variables.set('event_time', new Date().toISOString());"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -266,13 +362,25 @@
 					"request": {
 						"method": "GET",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
 						],
 						"url": {
-							"raw": "{{base_url}}/shipments/1/exceptions",
-							"host": ["{{base_url}}"],
-							"path": ["shipments", "1", "exceptions"]
+							"raw": "{{base_url}}/shipments/{{shipment_id}}/exceptions",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipment_id}}",
+								"exceptions"
+							]
 						}
 					}
 				},
@@ -281,38 +389,80 @@
 					"request": {
 						"method": "POST",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Content-Type", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
 						],
 						"body": {
 							"mode": "raw",
 							"raw": "{\n    \"exception_type\": \"WEATHER_DELAY\",\n    \"severity\": \"MEDIUM\",\n    \"status\": \"OPEN\",\n    \"description\": \"Vessel anchored due to typhoon alert in South China Sea.\"\n}"
 						},
 						"url": {
-							"raw": "{{base_url}}/shipments/1/exceptions",
-							"host": ["{{base_url}}"],
-							"path": ["shipments", "1", "exceptions"]
+							"raw": "{{base_url}}/shipments/{{shipment_id}}/exceptions",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipment_id}}",
+								"exceptions"
+							]
 						}
-					}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    pm.collectionVariables.set(\"exception_id\", pm.response.json().data.id);",
+									"}"
+								]
+							}
+						}
+					]
 				},
 				{
 					"name": "Update / Resolve Exception",
 					"request": {
 						"method": "PATCH",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Content-Type", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
 						],
 						"body": {
 							"mode": "raw",
 							"raw": "{\n    \"status\": \"RESOLVED\",\n    \"resolution_notes\": \"Typhoon dissipated. Vessel resumed normal navigation speed.\"\n}"
 						},
 						"url": {
-							"raw": "{{base_url}}/exceptions/1",
-							"host": ["{{base_url}}"],
-							"path": ["exceptions", "1"]
+							"raw": "{{base_url}}/exceptions/{{exception_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"exceptions",
+								"{{exception_id}}"
+							]
 						}
 					}
 				}
@@ -326,13 +476,23 @@
 					"request": {
 						"method": "GET",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
 						],
 						"url": {
 							"raw": "{{base_url}}/carriers",
-							"host": ["{{base_url}}"],
-							"path": ["carriers"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"carriers"
+							]
 						}
 					}
 				},
@@ -341,13 +501,179 @@
 					"request": {
 						"method": "GET",
 						"header": [
-							{"key": "Accept", "value": "application/json"},
-							{"key": "Authorization", "value": "Bearer {{auth_token}}"}
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
 						],
 						"url": {
 							"raw": "{{base_url}}/locations",
-							"host": ["{{base_url}}"],
-							"path": ["locations"]
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"locations"
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Carrier (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"DEMO-CARRIER\",\n  \"name\": \"Demo Carrier\",\n  \"type\": \"SHIPPING\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/carriers",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"carriers"
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Location (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"DEMO-LOC\",\n  \"name\": \"Demo Port\",\n  \"city\": \"Jakarta\",\n  \"country\": \"Indonesia\",\n  \"country_code\": \"IDN\",\n  \"latitude\": -6.1,\n  \"longitude\": 106.9,\n  \"type\": \"PORT\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/locations",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"locations"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Teardown (run manually)",
+			"item": [
+				{
+					"name": "Delete Shipment (Soft Delete)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/shipments/{{shipment_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipment_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"logout"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "7. Customer scope (run separately)",
+			"item": [
+				{
+					"name": "Login (Customer)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"customer1@cargotrace.com\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"login"
+							]
 						}
 					}
 				}

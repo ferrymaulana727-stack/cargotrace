@@ -21,6 +21,7 @@ class UpdateShipmentRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'status' => ['sometimes', 'string', 'in:CREATED,BOOKED,PICKED_UP,IN_TRANSIT,DELIVERED'],
             'carrier_id'             => ['sometimes', 'integer', 'exists:carriers,id'],
             'origin_location_id'     => ['sometimes', 'integer', 'exists:locations,id'],
             'destination_location_id'=> ['sometimes', 'integer', 'exists:locations,id', 'different:origin_location_id'],
@@ -28,7 +29,7 @@ class UpdateShipmentRequest extends FormRequest
             'weight_kg'              => ['sometimes', 'numeric', 'min:0.01'],
             'volume_cbm'             => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'expected_departure'     => ['sometimes', 'date'],
-            'expected_arrival'       => ['sometimes', 'date', 'after:expected_departure'],
+            'expected_arrival'       => ['sometimes', 'date'],
             'estimated_arrival'      => ['sometimes', 'nullable', 'date'],
             'notes'                  => ['sometimes', 'nullable', 'string', 'max:1000'],
         ];

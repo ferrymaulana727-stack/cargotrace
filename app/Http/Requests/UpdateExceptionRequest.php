@@ -26,7 +26,7 @@ class UpdateExceptionRequest extends FormRequest
             'status'           => ['sometimes', 'string', 'in:OPEN,INVESTIGATING,RESOLVED'],
             'description'      => ['sometimes', 'string', 'max:1000'],
             'resolution_notes' => ['sometimes', 'nullable', 'string', 'max:1000'],
-            'resolved_at'      => ['sometimes', 'nullable', 'date'],
+            'resolved_at'      => ['sometimes', 'nullable', 'date', 'before_or_equal:now'],
         ];
     }
 
@@ -36,7 +36,7 @@ class UpdateExceptionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'severity.in'               => 'Severity must be one of: LOW, MEDIUM, HIGH, CRITICAL.',
+            'severity.in'               => 'Severity must be one of: LOW, MEDIUM, HIGH.',
             'reported_at.before_or_equal'  => 'Reported date cannot be in the future.',
             'resolved_at.before_or_equal'  => 'Resolution date cannot be in the future.',
         ];

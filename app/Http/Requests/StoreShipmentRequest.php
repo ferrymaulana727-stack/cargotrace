@@ -22,7 +22,7 @@ class StoreShipmentRequest extends FormRequest
     {
         return [
             'scenario_config_id'     => ['required', 'integer', 'exists:scenario_configs,id'],
-            'customer_id'            => ['required', 'integer', 'exists:users,id'],
+            'customer_id'            => ['required', 'integer', \Illuminate\Validation\Rule::exists('users', 'id')->where('role', 'customer')],
             'carrier_id'             => ['required', 'integer', 'exists:carriers,id'],
             'origin_location_id'     => ['required', 'integer', 'exists:locations,id'],
             'destination_location_id'=> ['required', 'integer', 'exists:locations,id', 'different:origin_location_id'],
@@ -31,6 +31,7 @@ class StoreShipmentRequest extends FormRequest
             'volume_cbm'             => ['nullable', 'numeric', 'min:0'],
             'expected_departure'     => ['required', 'date'],
             'expected_arrival'       => ['required', 'date', 'after:expected_departure'],
+            'estimated_arrival'      => ['nullable', 'date'],
             'notes'                  => ['nullable', 'string', 'max:1000'],
             'items'                  => ['required', 'array', 'min:1'],
             'items.*.item_name'      => ['nullable', 'string', 'max:255'],

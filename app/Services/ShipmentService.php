@@ -68,6 +68,8 @@ class ShipmentService
                 $shipment->items()->create($itemData);
             }
 
+            $this->etaService->updateShipmentDelayStatus($shipment);
+
             AuditService::log(
                 $operator,
                 'CREATE',
@@ -78,7 +80,7 @@ class ShipmentService
             );
 
             return $shipment;
-        });
+        }, 3);
     }
 
     /**
@@ -94,18 +96,20 @@ class ShipmentService
         string $newStatus,
         User $actor
     ): bool {
-        if (!$shipment->canTransitionTo($newStatus)) {
-            $allowed = implode(', ', Shipment::STATUS_FLOW[$shipment->status] ?? []);
-            throw new InvalidArgumentException(
-                "Cannot transition shipment from '{$shipment->status}' to '{$newStatus}'. "
-                . "Allowed: [{$allowed}]."
-            );
-        }
-
         return DB::transaction(function () use ($shipment, $newStatus, $actor): bool {
+            $shipment = Shipment::query()->lockForUpdate()->findOrFail($shipment->id);
+            if (!$shipment->canTransitionTo($newStatus)) {
+                $allowed = implode(', ', Shipment::STATUS_FLOW[$shipment->status] ?? []);
+                throw new InvalidArgumentException(
+                    "Cannot transition shipment from '{$shipment->status}' to '{$newStatus}'. Allowed: [{$allowed}]."
+                );
+            }
             $old = $shipment->toArray();
 
-            $shipment->update(['status' => $newStatus]);
+            $shipment->update([
+                'status' => $newStatus,
+                'actual_arrival' => $newStatus === 'DELIVERED' ? now() : $shipment->actual_arrival,
+            ]);
 
             // Create a system tracking event for the status change
             $this->trackingService->addEvent($shipment, [
@@ -158,7 +162,7 @@ class ShipmentService
         User $user,
         array $filters = []
     ): LengthAwarePaginator {
-        $query = Shipment::with(['customer', 'carrier', 'originLocation', 'destinationLocation']);
+        $query = Shipment::with(['customer', 'carrier', 'originLocation', 'destinationLocation', 'scenarioConfig']);
 
         // Role-based scoping
         if ($user->isCustomer()) {
@@ -171,16 +175,20 @@ class ShipmentService
             $query->where('status', $filters['status']);
         }
 
-        if (!empty($filters['carrier_id'])) {
-            $query->where('carrier_id', (int) $filters['carrier_id']);
+        foreach (['carrier_id', 'scenario_config_id', 'origin_location_id', 'destination_location_id'] as $column) {
+            if (!empty($filters[$column])) {
+                $query->where($column, (int) $filters[$column]);
+            }
         }
 
         if (!empty($filters['search'])) {
-            $query->where('shipment_number', 'like', '%' . $filters['search'] . '%');
+            $term = '%' . $filters['search'] . '%';
+            $query->where(fn ($search) => $search->where('shipment_number', 'like', $term)
+                ->orWhere('cargo_type', 'like', $term));
         }
 
         if (isset($filters['is_delayed']) && $filters['is_delayed'] !== '') {
-            $query->where('is_delayed', (bool) $filters['is_delayed']);
+            $query->where('is_delayed', filter_var($filters['is_delayed'], FILTER_VALIDATE_BOOLEAN));
         }
 
         if (!empty($filters['date_from'])) {
@@ -191,14 +199,58 @@ class ShipmentService
             $query->whereDate('expected_departure', '<=', $filters['date_to']);
         }
 
-        return $query->orderBy('created_at', 'desc')->paginate(15);
+        $allowedSorts = ['created_at', 'shipment_number', 'expected_departure', 'expected_arrival', 'status'];
+        $sort = in_array($filters['sort_by'] ?? null, $allowedSorts, true) ? $filters['sort_by'] : 'created_at';
+        $direction = ($filters['sort_dir'] ?? null) === 'asc' ? 'asc' : 'desc';
+        $perPage = max(1, min(100, (int) ($filters['per_page'] ?? 15)));
+
+        return $query->orderBy($sort, $direction)->orderBy('id', $direction)->paginate($perPage)->withQueryString();
+    }
+
+    public function updateShipment(Shipment $shipment, array $data, User $actor): Shipment
+    {
+        return DB::transaction(function () use ($shipment, $data, $actor): Shipment {
+            $shipment = Shipment::query()->lockForUpdate()->findOrFail($shipment->id);
+            $status = $data['status'] ?? $shipment->status;
+            unset($data['status']);
+
+            $final = array_replace($shipment->getAttributes(), $data);
+            if ((int) $final['origin_location_id'] === (int) $final['destination_location_id']) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'destination_location_id' => 'Destination location must differ from origin location.',
+                ]);
+            }
+
+            if (\Carbon\Carbon::parse($final['expected_arrival'])->lte(\Carbon\Carbon::parse($final['expected_departure']))) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'expected_arrival' => 'Expected arrival must be after expected departure.',
+                ]);
+            }
+
+            $before = $shipment->toArray();
+            $shipment->update($data);
+            if ($status !== $shipment->status) {
+                $this->updateStatus($shipment, $status, $actor);
+                $shipment->refresh();
+            } else {
+                $this->etaService->updateShipmentDelayStatus($shipment);
+            }
+
+            AuditService::log($actor, 'UPDATE', Shipment::class, $shipment->id, $before, $shipment->toArray());
+
+            return $shipment;
+        });
     }
 
     /**
      * Soft-delete a shipment.
      */
-    public function deleteShipment(Shipment $shipment): bool
+    public function deleteShipment(Shipment $shipment, User $actor): void
     {
-        return (bool) $shipment->delete(); // SoftDeletes trait handles this
+        DB::transaction(function () use ($shipment, $actor): void {
+            $record = Shipment::query()->lockForUpdate()->findOrFail($shipment->id);
+            AuditService::log($actor, 'DELETE', Shipment::class, $record->id, $record->toArray());
+            $record->delete();
+        });
     }
 }
